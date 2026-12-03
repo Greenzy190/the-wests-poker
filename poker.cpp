@@ -1,4 +1,5 @@
 #include "poker.hpp"
+#include "scoring.hpp"
 
 #include <algorithm>
 #include <array>
@@ -266,6 +267,7 @@ void startRound(GameState& state, int roundNumber) {
     state.hasRoundReward = false;
     state.lastActionBanner.clear();
     state.bannerTimer = 0.0f;
+    resetScoringForRound(state.scoring);
 
     state.deck = state.matchDeck;
     for (Card& c : state.deck) {
@@ -301,12 +303,22 @@ bool playSelectedHand(GameState& state) {
         return false;
     }
 
-    HandEvalResult eval = evaluatePokerHand(selected);
-    state.score += eval.totalScore;
+    ScoreBreakdown breakdown = resolvePlayedHandScore(state, selected);
     --state.handsRemaining;
 
-    state.lastActionBanner = eval.name + "  +" + std::to_string(eval.totalScore) + " pts";
-    state.bannerTimer = 2.6f;
+    if (breakdown.doubleDownResolved) {
+        if (breakdown.doubleDownWon) {
+            state.lastActionBanner = "DOUBLE DOWN WON! +" + std::to_string(breakdown.finalHandScore) + " pts";
+        } else {
+            state.lastActionBanner = "DOUBLE DOWN LOST! -" + std::to_string(breakdown.doubleDownPenalty) + " pts";
+        }
+    } else {
+        std::string multiNote = (breakdown.multiGain > 0)
+                                    ? (" (+" + std::to_string(breakdown.multiGain) + " Multi!)")
+                                    : "";
+        state.lastActionBanner = breakdown.eval.name + "  +" + std::to_string(breakdown.finalHandScore) + " pts" + multiNote;
+    }
+    state.bannerTimer = 2.8f;
 
     removeSelectedCards(state.hand);
     replenishHand(state);

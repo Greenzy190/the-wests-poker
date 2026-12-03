@@ -15,6 +15,7 @@ add_executable(the_wests_poker
     main.cpp
     poker.cpp
     inventory.cpp
+    scoring.cpp
     render.cpp
 )
 target_link_libraries(the_wests_poker PRIVATE raylib)
@@ -24,6 +25,7 @@ add_executable(poker_tests
     tests/test_poker.cpp
     poker.cpp
     inventory.cpp
+    scoring.cpp
 )
 target_include_directories(poker_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME poker_tests COMMAND poker_tests)

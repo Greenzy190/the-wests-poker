@@ -1,6 +1,7 @@
 #pragma once
 
 #include "card.hpp"
+#include "scoring.hpp"
 #include "raylib.h"
 #include <array>
 #include <cstddef>
@@ -35,6 +36,6 @@ Rectangle guideButtonRect();
 Rectangle doubleDownButtonRect();
 Rectangle overlayActionButtonRect();
 
-void drawGame(const GameState& state, const HandEvalResult& previewEval, const UiState& uiState);
+void drawGame(const GameState& state, const ScoreBreakdown& previewScore, const UiState& uiState);
 
 }  // namespace ui

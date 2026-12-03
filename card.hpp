@@ -63,6 +63,20 @@ enum class RoundPhase {
     GameOver
 };
 
+struct ScoringState {
+    int roundMultiBonus = 0;         // Stacks within the current round, resets on next round
+    int nextHandBonusMult = 0;       // One-hand additive mult bonus (e.g. Thirsty Canteen)
+    int nextHandMultMultiplier = 1;  // One-hand multiplicative mult bonus (e.g. Fist of Dollars!)
+    int iCountTwoBonus = 0;          // Carried score from previous hand (I Count Two!)
+
+    PokerHandType lastPlayedHandType = PokerHandType::None;
+    int previousHandValue = 0;
+    bool hasPreviousHand = false;
+
+    bool doubleDownArmed = false;
+    bool doubleDownResolving = false;
+};
+
 struct GameState {
     static constexpr int MAX_HAND_SIZE = 8;
     static constexpr int MAX_SELECTED = 5;
@@ -74,6 +88,7 @@ struct GameState {
     std::vector<Card> hand;
 
     InventoryState inventory;
+    ScoringState scoring;
     bool hasRoundReward = false;
     SpecialCardId lastRoundReward = SpecialCardId::ICountTwo;
 

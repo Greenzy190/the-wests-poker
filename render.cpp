@@ -843,7 +843,7 @@ void drawTopPlayerResources(const GameState& state) {
     }
 }
 
-void drawTopHandPreviewSlip(const GameState& state, const HandEvalResult& previewEval) {
+void drawTopHandPreviewSlip(const GameState& state, const ScoreBreakdown& previewScore) {
     // Aged parchment hand evaluation slip (x=242, y=42, w=638, h=86)
     Rectangle slip = {242, 42, 638, 86};
     DrawRectangleRounded({slip.x + 3, slip.y + 4, slip.width, slip.height}, 0.08f, 6, Color{8, 14, 10, 135});
@@ -853,18 +853,24 @@ void drawTopHandPreviewSlip(const GameState& state, const HandEvalResult& previe
     drawCornerRivets(slip, 9.0f, 2.4f);
 
     int selCount = countSelected(state);
-    if (previewEval.type != PokerHandType::None) {
-        DrawText(("SELECTED " + std::to_string(selCount) + " / 5").c_str(),
-                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 14), 12, COL_INK_FADED);
-        DrawText(previewEval.name.c_str(),
+    const HandEvalResult& eval = previewScore.eval;
+    if (eval.type != PokerHandType::None) {
+        std::string subLine = "SELECTED " + std::to_string(selCount) + " / 5";
+        if (previewScore.multiGain > 0) {
+            subLine += "   [+" + std::to_string(previewScore.multiGain) + " MULTI!]";
+        }
+        DrawText(subLine.c_str(),
+                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 14), 12,
+                 (previewScore.multiGain > 0) ? COL_BURGUNDY : COL_INK_FADED);
+        DrawText(eval.name.c_str(),
                  static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 34), 25, COL_PARCHMENT_INK);
 
         Rectangle chipsSeal = {slip.x + 292, slip.y + 18, 126, 48};
         DrawRectangleRounded(chipsSeal, 0.16f, 4, COL_OAK_DARK);
         DrawRectangleRoundedLinesEx(chipsSeal, 0.16f, 4, 1.5f, COL_BRASS);
         drawCenteredText("CHIPS", chipsSeal.x + 63, chipsSeal.y + 5, 11, COL_GOLD_MUTED);
-        std::string chipStr = std::to_string(previewEval.baseChips) + "+" + std::to_string(previewEval.cardChips) +
-                              "=" + std::to_string(previewEval.totalChips);
+        std::string chipStr = std::to_string(eval.baseChips) + "+" + std::to_string(eval.cardChips) +
+                              "=" + std::to_string(eval.totalChips);
         drawCenteredText(chipStr, chipsSeal.x + 63, chipsSeal.y + 21, 17, COL_PARCHMENT);
 
         drawCenteredText("x", slip.x + 432, slip.y + 31, 20, COL_PARCHMENT_INK);
@@ -873,10 +879,16 @@ void drawTopHandPreviewSlip(const GameState& state, const HandEvalResult& previe
         DrawRectangleRounded(multSeal, 0.16f, 4, COL_BURGUNDY);
         DrawRectangleRoundedLinesEx(multSeal, 0.16f, 4, 1.5f, COL_GOLD_MUTED);
         drawCenteredText("MULT", multSeal.x + 38, multSeal.y + 5, 11, COL_PARCHMENT_MID);
-        drawCenteredText(std::to_string(previewEval.mult), multSeal.x + 38, multSeal.y + 21, 19, COL_GOLD_LIGHT);
+        drawCenteredText(std::to_string(previewScore.finalMult), multSeal.x + 38, multSeal.y + 21, 19, COL_GOLD_LIGHT);
 
         drawCenteredText("=", slip.x + 536, slip.y + 31, 20, COL_PARCHMENT_INK);
-        drawCenteredText("+" + std::to_string(previewEval.totalScore), slip.x + 586, slip.y + 28, 24, COL_BURGUNDY);
+        if (state.scoring.doubleDownArmed && !previewScore.doubleDownWon) {
+            drawCenteredText("-" + std::to_string(previewScore.doubleDownPenalty),
+                             slip.x + 586, slip.y + 28, 22, COL_BURGUNDY);
+        } else {
+            drawCenteredText("+" + std::to_string(previewScore.finalHandScore),
+                             slip.x + 586, slip.y + 28, 24, COL_BURGUNDY);
+        }
     } else {
         drawCenteredText("CARDS IN PLAY  -  CHOOSE UP TO FIVE", slip.x + slip.width * 0.5f, slip.y + 20, 18, COL_PARCHMENT_INK);
         drawCenteredText("Left-click cards to hold, right-click felt to clear selection", slip.x + slip.width * 0.5f, slip.y + 48, 14, COL_INK_FADED);
@@ -916,7 +928,7 @@ void drawCenterCardsZone(const GameState& state, const UiState& uiState) {
     drawSaloonPlaqueButton(sortSuitButtonRect(), "SORT: SUIT", sortSuitCol, COL_OAK_MID, true, 13);
 }
 
-void drawBottomScoringLedger(const GameState& state, const HandEvalResult& previewEval) {
+void drawBottomScoringLedger(const GameState& state, const ScoreBreakdown& previewScore) {
     // Open leather & parchment scoring ledger at bottom center (x=242, y=552, w=716, h=128)
     Rectangle cover = {242, 552, 716, 128};
     DrawRectangleRounded({cover.x + 3, cover.y + 5, cover.width, cover.height}, 0.06f, 6, Color{8, 14, 10, 150});
@@ -946,15 +958,34 @@ void drawBottomScoringLedger(const GameState& state, const HandEvalResult& previ
 
     // Current Multi & Active Scoring Bonuses
     float bCx = bonusPage.x + bonusPage.width * 0.5f;
-    int shownMult = (previewEval.type != PokerHandType::None) ? previewEval.mult : 1;
-    drawCenteredText("MULTI & ACTIVE BONUSES", bCx, bonusPage.y + 10, 11, COL_INK_FADED);
-    drawCenteredText("CURRENT MULTI: x" + std::to_string(shownMult), bCx, bonusPage.y + 32, 17, COL_BURGUNDY);
+    drawCenteredText("MULTI & ACTIVE BONUSES", bCx, bonusPage.y + 8, 11, COL_INK_FADED);
 
-    std::string bonusText = (previewEval.type != PokerHandType::None)
-                                ? (previewEval.name + ": +" + std::to_string(previewEval.baseChips) + " Base, +" +
-                                   std::to_string(previewEval.cardChips) + " Cards")
-                                : "No active bonuses yet";
-    drawCenteredText(bonusText, bCx, bonusPage.y + 62, 13, COL_PARCHMENT_INK);
+    std::string multiLine = "ROUND MULTI: +" + std::to_string(state.scoring.roundMultiBonus);
+    if (previewScore.eval.type != PokerHandType::None) {
+        multiLine += "  |  HAND MULT: x" + std::to_string(previewScore.finalMult);
+    }
+    drawCenteredText(multiLine, bCx, bonusPage.y + 27, 13, COL_BURGUNDY);
+
+    std::string bonusText;
+    if (state.scoring.doubleDownArmed) {
+        bonusText = "WAGER: Beat " + std::to_string(state.scoring.previousHandValue) + " (2x Mult / -15%)";
+    } else if (state.scoring.nextHandMultMultiplier > 1) {
+        bonusText = "Fist of Dollars: x" + std::to_string(state.scoring.nextHandMultMultiplier) + " Mult!";
+    } else if (state.scoring.nextHandBonusMult > 0) {
+        bonusText = "Next Hand Bonus: +" + std::to_string(state.scoring.nextHandBonusMult) + " Mult";
+    } else if (state.scoring.iCountTwoBonus > 0) {
+        bonusText = "I Count Two: +" + std::to_string(state.scoring.iCountTwoBonus) + " pts";
+    } else if (previewScore.multiGain > 0) {
+        bonusText = previewScore.consecutiveHandTriggered && previewScore.faceCardsTriggered
+                        ? "Multi Trigger: Repeat + 3+ Face!"
+                        : (previewScore.consecutiveHandTriggered ? "Multi Trigger: Repeat Hand (+1)"
+                                                                 : "Multi Trigger: 3+ Face/Ace (+1)");
+    } else if (state.scoring.hasPreviousHand) {
+        bonusText = "Prev Hand Value: " + std::to_string(state.scoring.previousHandValue) + " pts";
+    } else {
+        bonusText = "Repeat hand or 3+ Face/Ace -> +1 Multi";
+    }
+    drawCenteredText(bonusText, bCx, bonusPage.y + 56, 12, COL_PARCHMENT_INK);
 
     // Brass progress bar spanning bottom of the ledger
     float barX = cover.x + 14;
@@ -969,20 +1000,41 @@ void drawBottomScoringLedger(const GameState& state, const HandEvalResult& previ
     }
 }
 
-void drawDoubleDownPanel() {
+void drawDoubleDownPanel(const GameState& state) {
     // Bottom-right Double Down! wager plaque (x=974, y=552, w=184, h=128)
     Rectangle rect = doubleDownButtonRect();
+    Vector2 mouse = GetMousePosition();
+    bool canArm = (state.phase == RoundPhase::Playing && state.handsRemaining > 0 && state.scoring.hasPreviousHand);
+    bool hovered = canArm && CheckCollisionPointRec(mouse, rect);
+    bool armed = state.scoring.doubleDownArmed;
+
+    Color fill = armed ? COL_BURGUNDY : (canArm ? (hovered ? COL_OAK_LIGHT : COL_BURGUNDY_DARK) : Color{40, 26, 22, 220});
+    Color border = armed ? COL_GOLD_LIGHT : (hovered ? COL_GOLD_MUTED : (canArm ? COL_BRASS : COL_OAK_LIGHT));
+
     DrawRectangleRounded({rect.x + 3, rect.y + 5, rect.width, rect.height}, 0.08f, 6, Color{8, 14, 10, 150});
-    DrawRectangleRounded(rect, 0.08f, 6, COL_BURGUNDY_DARK);
-    DrawRectangleRoundedLinesEx(rect, 0.08f, 6, 2.4f, COL_BRASS_DARK);
-    DrawRectangleRoundedLinesEx({rect.x + 5, rect.y + 5, rect.width - 10, rect.height - 10}, 0.06f, 6, 1.0f, Color{120, 72, 62, 180});
+    DrawRectangleRounded(rect, 0.08f, 6, fill);
+    DrawRectangleRoundedLinesEx(rect, 0.08f, 6, armed ? 3.0f : 2.4f, border);
+    DrawRectangleRoundedLinesEx({rect.x + 5, rect.y + 5, rect.width - 10, rect.height - 10}, 0.06f, 6, 1.0f,
+                                armed ? COL_GOLD_MUTED : Color{120, 72, 62, 180});
     drawCornerRivets(rect, 9.0f, 2.8f);
 
     float cx = rect.x + rect.width * 0.5f;
-    drawCenteredText("DOUBLE DOWN!", cx, rect.y + 24, 18, COL_GOLD_LIGHT);
-    DrawLineEx({rect.x + 22, rect.y + 54}, {rect.x + rect.width - 22, rect.y + 54}, 1.2f, COL_BRASS_DARK);
-    drawCenteredText("No active wager", cx, rect.y + 66, 13, COL_PARCHMENT_MID);
-    drawCenteredText("(Unlocks Stage 4)", cx, rect.y + 88, 12, Color{198, 168, 128, 175});
+    drawCenteredText("DOUBLE DOWN!", cx, rect.y + 18, 18, armed ? COL_GOLD_LIGHT : COL_PARCHMENT);
+    DrawLineEx({rect.x + 20, rect.y + 46}, {rect.x + rect.width - 20, rect.y + 46}, 1.2f,
+               armed ? COL_GOLD_MUTED : COL_BRASS_DARK);
+
+    if (armed) {
+        drawCenteredText("ACTIVE WAGER", cx, rect.y + 56, 14, COL_GOLD_LIGHT);
+        drawCenteredText("Beat " + std::to_string(state.scoring.previousHandValue) + " pts", cx, rect.y + 78, 14, COL_PARCHMENT);
+        drawCenteredText("Win: 2x | Lose: -15%", cx, rect.y + 98, 11, COL_PARCHMENT_MID);
+    } else if (state.scoring.hasPreviousHand) {
+        drawCenteredText("Click to Wager", cx, rect.y + 58, 13, COL_GOLD_MUTED);
+        drawCenteredText("Beat " + std::to_string(state.scoring.previousHandValue) + " pts", cx, rect.y + 79, 13, COL_PARCHMENT);
+        drawCenteredText("Win: 2x | Lose: -15%", cx, rect.y + 99, 11, COL_PARCHMENT_MID);
+    } else {
+        drawCenteredText("No active wager", cx, rect.y + 62, 13, COL_PARCHMENT_MID);
+        drawCenteredText("Play 1 hand first", cx, rect.y + 84, 12, Color{198, 168, 128, 175});
+    }
 }
 
 void drawHandGuideOverlay() {
@@ -1167,13 +1219,13 @@ Rectangle overlayActionButtonRect() {
     return Rectangle{SCREEN_WIDTH * 0.5f - 110.0f, SCREEN_HEIGHT * 0.5f + 62.0f, 220.0f, 52.0f};
 }
 
-void drawGame(const GameState& state, const HandEvalResult& previewEval, const UiState& uiState) {
+void drawGame(const GameState& state, const ScoreBreakdown& previewScore, const UiState& uiState) {
     drawSaloonTableEnvironment();
     drawTopLeftGameInfo(state);
     drawLeftInventorySidebar(state, uiState);
     drawSaloonPlaqueButton(guideButtonRect(), "RULES", COL_OAK_MID, COL_OAK_LIGHT, true, 18);
 
-    drawTopHandPreviewSlip(state, previewEval);
+    drawTopHandPreviewSlip(state, previewScore);
     drawTopPlayerResources(state);
     drawCenterCardsZone(state, uiState);
 
@@ -1184,8 +1236,8 @@ void drawGame(const GameState& state, const HandEvalResult& previewEval, const U
     drawSaloonPlaqueButton(playButtonRect(), "PLAY HAND", COL_FELT_WARM, Color{42, 88, 58, 255}, canPlay, 19);
     drawSaloonPlaqueButton(discardButtonRect(), "DISCARD", COL_BURGUNDY, COL_BURGUNDY_WARM, canDiscard, 19);
 
-    drawBottomScoringLedger(state, previewEval);
-    drawDoubleDownPanel();
+    drawBottomScoringLedger(state, previewScore);
+    drawDoubleDownPanel(state);
 
     if (state.phase == RoundPhase::Playing && !uiState.showHandGuide) {
         drawInventoryInspector(state, uiState);

@@ -1,5 +1,6 @@
 #include "card.hpp"
 #include "poker.hpp"
+#include "scoring.hpp"
 #include "render.hpp"
 #include "raylib.h"
 
@@ -109,6 +110,8 @@ void updatePlayingInput(GameState& state, UiState& uiState) {
     } else if (CheckCollisionPointRec(mouse, ui::sortSuitButtonRect())) {
         state.sortByRank = false;
         sortHand(state.hand, false);
+    } else if (CheckCollisionPointRec(mouse, ui::doubleDownButtonRect())) {
+        toggleDoubleDown(state);
     }
 }
 
@@ -150,10 +153,10 @@ int main() {
         ui::updateAnimations(state, uiState, dt);
 
         std::vector<Card> selected = collectSelectedCards(state);
-        HandEvalResult previewEval = evaluatePokerHand(selected);
+        ScoreBreakdown previewScore = previewScoreBreakdown(state, selected);
 
         BeginDrawing();
-        ui::drawGame(state, previewEval, uiState);
+        ui::drawGame(state, previewScore, uiState);
         EndDrawing();
     }
 

@@ -1,6 +1,7 @@
 #include "card.hpp"
 #include "inventory.hpp"
 #include "poker.hpp"
+#include "scoring.hpp"
 
 #include <cassert>
 #include <iostream>
@@ -230,6 +231,101 @@ void testInventorySystem() {
     assert(granted != SpecialCardId::ThirstyCanteen);
 }
 
+void testMultiAndDoubleDown() {
+    GameState state;
+    startNewMatch(state);
+
+    // Double Down cannot arm before playing 1 hand
+    assert(!toggleDoubleDown(state));
+    assert(!state.scoring.doubleDownArmed);
+
+    // Hand 1: Pair of 5s (base 10 + 10 = 20, mult 2 -> 40 pts)
+    state.hand = {
+        makeCard(Rank::Five, Suit::Spades, true),
+        makeCard(Rank::Five, Suit::Hearts, true),
+        makeCard(Rank::Two, Suit::Clubs, false),
+        makeCard(Rank::Three, Suit::Clubs, false),
+        makeCard(Rank::Four, Suit::Clubs, false),
+        makeCard(Rank::Six, Suit::Diamonds, false),
+        makeCard(Rank::Seven, Suit::Diamonds, false),
+        makeCard(Rank::Eight, Suit::Spades, false)
+    };
+    assert(playSelectedHand(state));
+    assert(state.score == 40);
+    assert(state.scoring.roundMultiBonus == 0);
+    assert(state.scoring.previousHandValue == 40);
+
+    // Hand 2: Consecutive Pair with 3 face cards or higher (K, K, Q, J -> Pair +1 consecutive, +1 3+ face = +2 Multi)
+    // Chips: 10 + 20 = 30; Mult: 2 + 2 = 4 -> 120 pts
+    state.hand = {
+        makeCard(Rank::King, Suit::Spades, true),
+        makeCard(Rank::King, Suit::Hearts, true),
+        makeCard(Rank::Queen, Suit::Clubs, true),
+        makeCard(Rank::Jack, Suit::Diamonds, true),
+        makeCard(Rank::Two, Suit::Spades, false),
+        makeCard(Rank::Three, Suit::Hearts, false),
+        makeCard(Rank::Four, Suit::Diamonds, false),
+        makeCard(Rank::Six, Suit::Clubs, false)
+    };
+    assert(playSelectedHand(state));
+    assert(state.scoring.roundMultiBonus == 2);
+    assert(state.score == 40 + 120);
+
+    // Arm Double Down and WIN (need >= 120): play Three of a Kind of Kings -> (30+30)*(3+2+1)=360*2?
+    // Wait: Pair of Aces + 10s? Let's test Double Down WIN with Three 8s (30+24=54, mult 3+2=5 -> raw 270 >= 120 -> win! mult*2=10 -> 540)
+    assert(toggleDoubleDown(state));
+    assert(state.scoring.doubleDownArmed);
+    state.hand = {
+        makeCard(Rank::Eight, Suit::Spades, true),
+        makeCard(Rank::Eight, Suit::Hearts, true),
+        makeCard(Rank::Eight, Suit::Clubs, true),
+        makeCard(Rank::Two, Suit::Clubs, false),
+        makeCard(Rank::Three, Suit::Clubs, false),
+        makeCard(Rank::Four, Suit::Clubs, false),
+        makeCard(Rank::Six, Suit::Clubs, false),
+        makeCard(Rank::Seven, Suit::Clubs, false)
+    };
+    assert(playSelectedHand(state));
+    assert(!state.scoring.doubleDownArmed);  // Resolved once and disarmed
+    assert(state.score == 160 + 540);        // 700, Round 1 won!
+
+    // Advance to Round 2 -> Multi resets!
+    startRound(state, 2);
+    assert(state.scoring.roundMultiBonus == 0);
+    assert(state.scoring.lastPlayedHandType == PokerHandType::None);
+    assert(!state.scoring.hasPreviousHand);
+
+    // Play a strong first hand (Pair of Aces = (10+22)*2 = 64), then arm Double Down and LOSE with a 2 High Card
+    state.hand = {
+        makeCard(Rank::Ace, Suit::Spades, true),
+        makeCard(Rank::Ace, Suit::Hearts, true),
+        makeCard(Rank::Two, Suit::Clubs, false),
+        makeCard(Rank::Three, Suit::Diamonds, false),
+        makeCard(Rank::Four, Suit::Hearts, false),
+        makeCard(Rank::Six, Suit::Spades, false),
+        makeCard(Rank::Seven, Suit::Clubs, false),
+        makeCard(Rank::Eight, Suit::Diamonds, false)
+    };
+    assert(playSelectedHand(state));
+    assert(state.score == 64);
+
+    assert(toggleDoubleDown(state));
+    state.hand = {
+        makeCard(Rank::Two, Suit::Clubs, true),
+        makeCard(Rank::Three, Suit::Diamonds, false),
+        makeCard(Rank::Four, Suit::Hearts, false),
+        makeCard(Rank::Six, Suit::Spades, false),
+        makeCard(Rank::Seven, Suit::Clubs, false),
+        makeCard(Rank::Eight, Suit::Diamonds, false),
+        makeCard(Rank::Nine, Suit::Clubs, false),
+        makeCard(Rank::Ten, Suit::Hearts, false)
+    };
+    assert(playSelectedHand(state));
+    // 15% of 64 = 9.6 -> rounded to 10 -> 64 - 10 = 54
+    assert(state.score == 54);
+    assert(!state.scoring.doubleDownArmed);
+}
+
 }  // namespace
 
 int main() {
@@ -237,6 +333,7 @@ int main() {
     testAllPokerHands();
     testRoundWinAndGameOver();
     testInventorySystem();
+    testMultiAndDoubleDown();
     std::cout << "All poker logic tests passed!\n";
     return 0;
 }
