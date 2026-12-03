@@ -1,0 +1,85 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+enum class Suit {
+    Spades = 0,
+    Hearts = 1,
+    Clubs = 2,
+    Diamonds = 3
+};
+
+enum class Rank {
+    Two = 2,
+    Three = 3,
+    Four = 4,
+    Five = 5,
+    Six = 6,
+    Seven = 7,
+    Eight = 8,
+    Nine = 9,
+    Ten = 10,
+    Jack = 11,
+    Queen = 12,
+    King = 13,
+    Ace = 14
+};
+
+struct Card {
+    Suit suit;
+    Rank rank;
+    bool selected = false;
+};
+
+enum class PokerHandType {
+    None = 0,
+    HighCard,
+    Pair,
+    TwoPair,
+    ThreeOfAKind,
+    Straight,
+    Flush,
+    FullHouse,
+    FourOfAKind,
+    StraightFlush
+};
+
+struct HandEvalResult {
+    PokerHandType type = PokerHandType::None;
+    std::string name = "Select Cards";
+    int baseChips = 0;
+    int cardChips = 0;
+    int totalChips = 0;
+    int mult = 0;
+    int totalScore = 0;
+    std::vector<int> scoringIndices;  // Indices into the evaluated selected-cards slice
+};
+
+enum class RoundPhase {
+    Playing,
+    RoundWon,
+    GameOver
+};
+
+struct GameState {
+    static constexpr int MAX_HAND_SIZE = 8;
+    static constexpr int MAX_SELECTED = 5;
+    static constexpr int INITIAL_HANDS = 4;
+    static constexpr int INITIAL_DISCARDS = 3;
+
+    std::vector<Card> deck;
+    std::vector<Card> hand;
+
+    int round = 1;
+    int score = 0;
+    int targetScore = 300;
+    int handsRemaining = INITIAL_HANDS;
+    int discardsRemaining = INITIAL_DISCARDS;
+
+    RoundPhase phase = RoundPhase::Playing;
+
+    std::string lastActionBanner;
+    float bannerTimer = 0.0f;
+    bool sortByRank = true;
+};

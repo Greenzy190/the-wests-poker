@@ -1,0 +1,131 @@
+#include "card.hpp"
+#include "poker.hpp"
+#include "render.hpp"
+#include "raylib.h"
+
+#include <vector>
+
+namespace {
+
+std::vector<Card> collectSelectedCards(const GameState& state) {
+    std::vector<Card> selected;
+    for (const Card& c : state.hand) {
+        if (c.selected) {
+            selected.push_back(c);
+        }
+    }
+    return selected;
+}
+
+void clearSelection(GameState& state) {
+    for (Card& c : state.hand) {
+        c.selected = false;
+    }
+}
+
+void updatePlayingInput(GameState& state, UiState& uiState) {
+    Vector2 mouse = GetMousePosition();
+    bool leftClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    bool rightClicked = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
+
+    if (leftClicked && CheckCollisionPointRec(mouse, ui::guideButtonRect())) {
+        uiState.showHandGuide = !uiState.showHandGuide;
+        return;
+    }
+
+    if (uiState.showHandGuide) {
+        if (leftClicked || rightClicked) {
+            uiState.showHandGuide = false;
+        }
+        uiState.hoveredCardIndex = -1;
+        return;
+    }
+
+    // Card hover detection
+    uiState.hoveredCardIndex = -1;
+    for (int i = static_cast<int>(state.hand.size()) - 1; i >= 0; --i) {
+        Rectangle r = ui::cardRect(static_cast<std::size_t>(i), state.hand.size(), state.hand[i].selected, false);
+        if (CheckCollisionPointRec(mouse, r)) {
+            uiState.hoveredCardIndex = i;
+            break;
+        }
+    }
+
+    if (rightClicked) {
+        clearSelection(state);
+    }
+
+    if (!leftClicked) {
+        return;
+    }
+
+    if (uiState.hoveredCardIndex >= 0) {
+        Card& card = state.hand[static_cast<std::size_t>(uiState.hoveredCardIndex)];
+        if (card.selected) {
+            card.selected = false;
+        } else if (countSelected(state) < GameState::MAX_SELECTED) {
+            card.selected = true;
+        }
+        return;
+    }
+
+    if (CheckCollisionPointRec(mouse, ui::playButtonRect())) {
+        playSelectedHand(state);
+    } else if (CheckCollisionPointRec(mouse, ui::discardButtonRect())) {
+        discardSelectedCards(state);
+    } else if (CheckCollisionPointRec(mouse, ui::clearButtonRect())) {
+        clearSelection(state);
+    } else if (CheckCollisionPointRec(mouse, ui::sortRankButtonRect())) {
+        state.sortByRank = true;
+        sortHand(state.hand, true);
+    } else if (CheckCollisionPointRec(mouse, ui::sortSuitButtonRect())) {
+        state.sortByRank = false;
+        sortHand(state.hand, false);
+    }
+}
+
+}  // namespace
+
+int main() {
+    InitWindow(ui::SCREEN_WIDTH, ui::SCREEN_HEIGHT, "The West's Poker");
+    SetTargetFPS(60);
+
+    GameState state;
+    UiState uiState;
+    startRound(state, 1);
+
+    while (!WindowShouldClose()) {
+        float dt = GetFrameTime();
+        if (state.bannerTimer > 0.0f) {
+            state.bannerTimer -= dt;
+            if (state.bannerTimer < 0.0f) {
+                state.bannerTimer = 0.0f;
+            }
+        }
+
+        if (state.phase == RoundPhase::Playing) {
+            updatePlayingInput(state, uiState);
+        } else {
+            uiState.hoveredCardIndex = -1;
+            uiState.showHandGuide = false;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                CheckCollisionPointRec(GetMousePosition(), ui::overlayActionButtonRect())) {
+                if (state.phase == RoundPhase::RoundWon) {
+                    startRound(state, state.round + 1);
+                } else {
+                    startRound(state, 1);
+                }
+            }
+        }
+
+        std::vector<Card> selected = collectSelectedCards(state);
+        HandEvalResult previewEval = evaluatePokerHand(selected);
+
+        BeginDrawing();
+        ui::drawGame(state, previewEval, uiState);
+        EndDrawing();
+    }
+
+    CloseWindow();
+    return 0;
+}
