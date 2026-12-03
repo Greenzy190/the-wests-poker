@@ -246,17 +246,31 @@ void replenishHand(GameState& state) {
     sortHand(state.hand, state.sortByRank);
 }
 
+void startNewMatch(GameState& state) {
+    state.matchDeck = createStandardDeck();
+    state.inventory.resetForNewMatch();
+    state.hasRoundReward = false;
+    startRound(state, 1);
+}
+
 void startRound(GameState& state, int roundNumber) {
+    if (state.matchDeck.empty()) {
+        state.matchDeck = createStandardDeck();
+    }
     state.round = roundNumber;
     state.score = 0;
     state.targetScore = targetForRound(roundNumber);
     state.handsRemaining = GameState::INITIAL_HANDS;
     state.discardsRemaining = GameState::INITIAL_DISCARDS;
     state.phase = RoundPhase::Playing;
+    state.hasRoundReward = false;
     state.lastActionBanner.clear();
     state.bannerTimer = 0.0f;
 
-    state.deck = createStandardDeck();
+    state.deck = state.matchDeck;
+    for (Card& c : state.deck) {
+        c.selected = false;
+    }
     shuffleDeck(state.deck);
     state.hand.clear();
     replenishHand(state);
@@ -299,6 +313,11 @@ bool playSelectedHand(GameState& state) {
 
     if (state.score >= state.targetScore) {
         state.phase = RoundPhase::RoundWon;
+        SpecialCardId rewardId = SpecialCardId::ICountTwo;
+        state.hasRoundReward = grantRandomSpecialCard(state.inventory, rewardId);
+        if (state.hasRoundReward) {
+            state.lastRoundReward = rewardId;
+        }
     } else if (state.handsRemaining <= 0) {
         state.phase = RoundPhase::GameOver;
     }

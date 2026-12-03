@@ -7,6 +7,7 @@
 
 struct UiState {
     int hoveredCardIndex = -1;
+    int hoveredItemSlot = -1;
     bool showHandGuide = false;
     std::array<float, GameState::MAX_HAND_SIZE> cardLift{};
 };
@@ -21,6 +22,9 @@ void updateAnimations(const GameState& state, UiState& uiState, float dt);
 
 // Hitbox and layout rectangles
 Rectangle cardRect(std::size_t index, std::size_t handSize, float liftOffset);
+Rectangle inventorySlotRect(int slotIndex);
+Rectangle inventoryInspectorRect(int slotIndex);
+Rectangle useItemButtonRect(int slotIndex);
 
 Rectangle playButtonRect();
 Rectangle discardButtonRect();

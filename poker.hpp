@@ -31,7 +31,10 @@ void sortHand(std::vector<Card>& hand, bool byRank);
 // Computes target score for a given 1-based round number.
 int targetForRound(int round);
 
-// Initializes or advances to the specified round: builds/shuffles deck, resets hands/discards, deals 8 cards.
+// Starts a brand-new match: resets master 52-card deck, inventory, and starts Round 1.
+void startNewMatch(GameState& state);
+
+// Initializes or advances to the specified round: shuffles matchDeck, resets hands/discards, deals 8 cards.
 void startRound(GameState& state, int roundNumber);
 
 // Draws cards from deck until hand reaches MAX_HAND_SIZE or deck is empty.

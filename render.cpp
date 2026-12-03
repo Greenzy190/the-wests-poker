@@ -59,6 +59,42 @@ void drawCenteredText(const std::string& text, float centerX, float y, int fontS
     DrawText(text.c_str(), static_cast<int>(centerX - width * 0.5f), static_cast<int>(y), fontSize, color);
 }
 
+void drawWrappedText(const std::string& text, float x, float y, float maxW, int fontSize, float lineHeight, Color color) {
+    std::string line;
+    std::string word;
+    float curY = y;
+
+    auto flushWord = [&](const std::string& w) {
+        if (w.empty()) return;
+        std::string candidate = line.empty() ? w : (line + " " + w);
+        if (MeasureText(candidate.c_str(), fontSize) > static_cast<int>(maxW) && !line.empty()) {
+            DrawText(line.c_str(), static_cast<int>(x), static_cast<int>(curY), fontSize, color);
+            curY += lineHeight;
+            line = w;
+        } else {
+            line = candidate;
+        }
+    };
+
+    for (char ch : text) {
+        if (ch == ' ' || ch == '\n') {
+            flushWord(word);
+            word.clear();
+            if (ch == '\n' && !line.empty()) {
+                DrawText(line.c_str(), static_cast<int>(x), static_cast<int>(curY), fontSize, color);
+                curY += lineHeight;
+                line.clear();
+            }
+        } else {
+            word.push_back(ch);
+        }
+    }
+    flushWord(word);
+    if (!line.empty()) {
+        DrawText(line.c_str(), static_cast<int>(x), static_cast<int>(curY), fontSize, color);
+    }
+}
+
 void drawBrassRivet(float x, float y, float radius = 3.2f) {
     DrawCircle(static_cast<int>(x + 0.5f), static_cast<int>(y + 1.0f), radius, COL_OAK_DEEP);
     DrawCircle(static_cast<int>(x), static_cast<int>(y), radius, COL_BRASS);
@@ -565,7 +601,110 @@ void drawTopLeftGameInfo(const GameState& state) {
     drawCenteredText(std::to_string(state.deck.size()) + " / 52", textCx, deckBox.y + 34, 20, COL_PARCHMENT);
 }
 
-void drawLeftInventorySidebar() {
+void drawSpecialCardArt(SpecialCardId id, Rectangle box) {
+    const SpecialCardDef& def = getSpecialCardDef(id);
+    const bool isLegendary = (def.rarity == ItemRarity::Legendary);
+
+    // Card stock: Legendary uses crimson with faded dark edges; Standard uses aged parchment
+    if (isLegendary) {
+        DrawRectangleRounded(box, 0.12f, 6, Color{84, 20, 22, 255});
+        DrawRectangleRoundedLinesEx(box, 0.12f, 6, 3.0f, Color{48, 12, 14, 230});
+        DrawRectangleRoundedLinesEx({box.x + 2, box.y + 2, box.width - 4, box.height - 4},
+                                    0.10f, 6, 1.5f, Color{144, 38, 36, 200});
+        DrawRectangleRoundedLinesEx({box.x + 4, box.y + 4, box.width - 8, box.height - 8},
+                                    0.08f, 6, 1.0f, COL_GOLD_MUTED);
+    } else {
+        DrawRectangleRounded(box, 0.12f, 6, COL_PARCHMENT);
+        DrawRectangleRoundedLinesEx(box, 0.12f, 6, 1.6f, COL_PARCHMENT_INK);
+        DrawRectangleRoundedLinesEx({box.x + 3, box.y + 3, box.width - 6, box.height - 6},
+                                    0.09f, 6, 1.0f, COL_PARCHMENT_EDGE);
+    }
+
+    float cx = box.x + box.width * 0.5f;
+    float cy = box.y + box.height * 0.5f;
+    float s = std::min(box.width, box.height) / 48.0f;
+
+    // Subtle radial burst lines behind the icon
+    Color rayCol = isLegendary ? Color{206, 168, 92, 55} : Color{138, 114, 80, 55};
+    for (int i = 0; i < 8; ++i) {
+        float ang = static_cast<float>(i) * 0.785398f;
+        DrawLineEx({cx, cy}, {cx + std::cos(ang) * 16.0f * s, cy + std::sin(ang) * 16.0f * s}, 1.0f, rayCol);
+    }
+
+    switch (id) {
+        case SpecialCardId::ICountTwo: {
+            int fs = std::max(16, static_cast<int>(26 * s));
+            int w = MeasureText("2", fs);
+            DrawText("2", static_cast<int>(cx - w * 0.5f + 2), static_cast<int>(cy - fs * 0.5f + 2), fs, COL_BURGUNDY);
+            DrawText("2", static_cast<int>(cx - w * 0.5f), static_cast<int>(cy - fs * 0.5f), fs, COL_PARCHMENT_INK);
+            break;
+        }
+        case SpecialCardId::HighNoon: {
+            // Antique pocket watch showing 12:00
+            DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 13.0f * s), 3.0f * s, COL_PARCHMENT_INK);
+            DrawRectangle(static_cast<int>(cx - 2.0f * s), static_cast<int>(cy - 11.0f * s),
+                          static_cast<int>(4.0f * s), static_cast<int>(3.0f * s), COL_BRASS_DARK);
+            DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 1.0f * s), 10.5f * s, COL_PARCHMENT_MID);
+            DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy + 1.0f * s), 10.5f * s, COL_PARCHMENT_INK);
+            DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy + 1.0f * s), 8.5f * s, COL_BRASS_DARK);
+            DrawLineEx({cx, cy + 1.0f * s}, {cx, cy - 6.5f * s}, 2.0f, COL_PARCHMENT_INK);
+            DrawLineEx({cx, cy + 1.0f * s}, {cx + 1.0f * s, cy - 4.5f * s}, 1.5f, COL_BURGUNDY);
+            break;
+        }
+        case SpecialCardId::ThirstyCanteen: {
+            // Stitched leather frontier canteen with strap
+            DrawCircleLines(static_cast<int>(cx + 5.0f * s), static_cast<int>(cy - 2.0f * s), 9.5f * s, COL_OAK_MID);
+            DrawCircle(static_cast<int>(cx - 1.0f * s), static_cast<int>(cy + 2.0f * s), 9.5f * s, COL_OAK_MID);
+            DrawCircleLines(static_cast<int>(cx - 1.0f * s), static_cast<int>(cy + 2.0f * s), 9.5f * s, COL_PARCHMENT_INK);
+            DrawCircleLines(static_cast<int>(cx - 1.0f * s), static_cast<int>(cy + 2.0f * s), 7.0f * s, COL_GOLD_MUTED);
+            DrawRectangle(static_cast<int>(cx - 3.5f * s), static_cast<int>(cy - 11.0f * s),
+                          static_cast<int>(5.0f * s), static_cast<int>(4.0f * s), COL_OAK_DARK);
+            break;
+        }
+        case SpecialCardId::CrossedPaths: {
+            // Crossed revolvers over a frontier star
+            DrawLineEx({cx - 11.0f * s, cy - 9.0f * s}, {cx + 11.0f * s, cy + 8.0f * s}, 2.6f * s, COL_INK_BLACK);
+            DrawLineEx({cx + 11.0f * s, cy - 9.0f * s}, {cx - 11.0f * s, cy + 8.0f * s}, 2.6f * s, COL_INK_BLACK);
+            DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 1.0f * s), 3.0f * s, COL_BRASS_DARK);
+            DrawPoly(Vector2{cx, cy + 11.0f * s}, 5, 3.8f * s, -90.0f, COL_PARCHMENT_INK);
+            break;
+        }
+        case SpecialCardId::EyeTarget: {
+            // Crimson bullseye target reticle
+            DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 11.5f * s, COL_BURGUNDY);
+            DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 7.5f * s, COL_BURGUNDY);
+            DrawCircle(static_cast<int>(cx), static_cast<int>(cy), 3.0f * s, COL_BURGUNDY);
+            DrawLineEx({cx - 14.0f * s, cy}, {cx - 4.0f * s, cy}, 1.8f * s, COL_BURGUNDY);
+            DrawLineEx({cx + 4.0f * s, cy}, {cx + 14.0f * s, cy}, 1.8f * s, COL_BURGUNDY);
+            DrawLineEx({cx, cy - 14.0f * s}, {cx, cy - 4.0f * s}, 1.8f * s, COL_BURGUNDY);
+            DrawLineEx({cx, cy + 4.0f * s}, {cx, cy + 14.0f * s}, 1.8f * s, COL_BURGUNDY);
+            break;
+        }
+        case SpecialCardId::Gold: {
+            // Gleaming gold bullion bar
+            drawTriCCW({cx - 12.0f * s, cy + 6.0f * s}, {cx + 4.0f * s, cy + 10.0f * s}, {cx + 12.0f * s, cy - 2.0f * s}, COL_BRASS);
+            drawTriCCW({cx - 12.0f * s, cy + 6.0f * s}, {cx + 12.0f * s, cy - 2.0f * s}, {cx - 2.0f * s, cy - 8.0f * s}, COL_GOLD_LIGHT);
+            DrawLineEx({cx - 12.0f * s, cy + 6.0f * s}, {cx - 2.0f * s, cy - 8.0f * s}, 1.4f, COL_OAK_DEEP);
+            DrawLineEx({cx - 2.0f * s, cy - 8.0f * s}, {cx + 12.0f * s, cy - 2.0f * s}, 1.4f, COL_OAK_DEEP);
+            DrawLineEx({cx + 12.0f * s, cy - 2.0f * s}, {cx + 4.0f * s, cy + 10.0f * s}, 1.4f, COL_OAK_DEEP);
+            break;
+        }
+        case SpecialCardId::FistOfDollars: {
+            // Fanned bills + clenched gauntlet silhouette
+            DrawRectanglePro(Rectangle{cx, cy - 2.0f * s, 18.0f * s, 10.0f * s}, {9.0f * s, 5.0f * s}, -22.0f, Color{112, 138, 92, 255});
+            DrawRectanglePro(Rectangle{cx, cy - 1.0f * s, 18.0f * s, 10.0f * s}, {9.0f * s, 5.0f * s}, 18.0f, Color{140, 168, 114, 255});
+            DrawRectangleRounded({cx - 6.0f * s, cy - 5.0f * s, 12.0f * s, 11.0f * s}, 0.35f, 4, COL_GOLD_LIGHT);
+            DrawRectangleRoundedLinesEx({cx - 6.0f * s, cy - 5.0f * s, 12.0f * s, 11.0f * s}, 0.35f, 4, 1.3f, COL_OAK_DEEP);
+            DrawRectangle(static_cast<int>(cx - 3.5f * s), static_cast<int>(cy + 6.0f * s),
+                          static_cast<int>(7.0f * s), static_cast<int>(7.0f * s), COL_GOLD_MUTED);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+void drawLeftInventorySidebar(const GameState& state, const UiState& uiState) {
     // Persistent Items / Power-Ups sidebar (x=42, y=218, w=184, h=398)
     Rectangle panel = {42, 218, 184, 398};
     DrawRectangleRounded({panel.x + 3, panel.y + 4, panel.width, panel.height}, 0.05f, 6, Color{8, 14, 10, 145});
@@ -577,12 +716,94 @@ void drawLeftInventorySidebar() {
     drawCenteredText("ITEMS / POWER-UPS", cx, panel.y + 14, 13, COL_GOLD_LIGHT);
     DrawLineEx({panel.x + 14, panel.y + 35}, {panel.x + panel.width - 14, panel.y + 35}, 1.2f, COL_BRASS_DARK);
 
-    // 5 engraved empty brass slots ready for Stage 3 inventory system
-    for (int i = 0; i < 5; ++i) {
-        Rectangle slot = {panel.x + 14, panel.y + 46.0f + i * 67.0f, panel.width - 28, 58};
-        DrawRectangleRounded(slot, 0.12f, 4, COL_OAK_DEEP);
-        DrawRectangleRoundedLinesEx(slot, 0.12f, 4, 1.2f, COL_BRASS_DARK);
-        drawCenteredText("Empty Slot", cx, slot.y + 22, 12, Color{138, 114, 80, 140});
+    for (int i = 0; i < InventoryState::MAX_SLOTS; ++i) {
+        Rectangle slot = inventorySlotRect(i);
+        if (i < static_cast<int>(state.inventory.items.size())) {
+            const InventoryItem& item = state.inventory.items[static_cast<std::size_t>(i)];
+            const SpecialCardDef& def = getSpecialCardDef(item.id);
+            const bool isLegendary = (def.rarity == ItemRarity::Legendary);
+            const bool isHovered = (uiState.hoveredItemSlot == i);
+            const bool isSelected = (state.inventory.selectedSlot == i);
+
+            Color slotBg = isLegendary ? Color{68, 18, 20, 255} : Color{48, 30, 18, 255};
+            Color borderCol = isSelected ? COL_GOLD_LIGHT : (isHovered ? COL_BRASS : (isLegendary ? COL_BURGUNDY_WARM : COL_BRASS_DARK));
+            float borderThick = (isSelected || isHovered) ? 2.2f : 1.3f;
+
+            DrawRectangleRounded(slot, 0.12f, 4, slotBg);
+            DrawRectangleRoundedLinesEx(slot, 0.12f, 4, borderThick, borderCol);
+
+            // Illustrated miniature card icon on left
+            Rectangle iconBox = {slot.x + 6, slot.y + 5, 36, 48};
+            drawSpecialCardArt(item.id, iconBox);
+
+            // Item name + uses/passive badge on right
+            float textX = slot.x + 48;
+            int nameFont = (std::string(def.name).size() > 13) ? 10 : 11;
+            DrawText(def.name, static_cast<int>(textX), static_cast<int>(slot.y + 10), nameFont,
+                     isLegendary ? COL_GOLD_LIGHT : COL_PARCHMENT);
+
+            std::string badge = (def.activation == ItemActivation::Passive)
+                                    ? "PASSIVE"
+                                    : ("USES: " + std::to_string(item.usesRemaining));
+            Color badgeCol = (def.activation == ItemActivation::Passive) ? COL_GOLD_MUTED : COL_PARCHMENT_MID;
+            DrawText(badge.c_str(), static_cast<int>(textX), static_cast<int>(slot.y + 30), 10, badgeCol);
+
+            if (isLegendary) {
+                DrawText("LEGENDARY", static_cast<int>(textX), static_cast<int>(slot.y + 43), 9, Color{234, 150, 134, 255});
+            }
+        } else {
+            DrawRectangleRounded(slot, 0.12f, 4, COL_OAK_DEEP);
+            DrawRectangleRoundedLinesEx(slot, 0.12f, 4, 1.2f, COL_BRASS_DARK);
+            drawCenteredText("Empty Slot", cx, slot.y + 22, 12, Color{138, 114, 80, 140});
+        }
+    }
+}
+
+void drawInventoryInspector(const GameState& state, const UiState& uiState) {
+    int inspectIdx = (state.inventory.selectedSlot >= 0) ? state.inventory.selectedSlot : uiState.hoveredItemSlot;
+    if (inspectIdx < 0 || inspectIdx >= static_cast<int>(state.inventory.items.size())) {
+        return;
+    }
+
+    const InventoryItem& item = state.inventory.items[static_cast<std::size_t>(inspectIdx)];
+    const SpecialCardDef& def = getSpecialCardDef(item.id);
+    const bool isLegendary = (def.rarity == ItemRarity::Legendary);
+
+    Rectangle box = inventoryInspectorRect(inspectIdx);
+    DrawRectangleRounded({box.x + 4, box.y + 6, box.width, box.height}, 0.06f, 6, Color{0, 0, 0, 165});
+    DrawRectangleRounded(box, 0.06f, 6, isLegendary ? COL_BURGUNDY_DARK : COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(box, 0.06f, 6, 2.5f, isLegendary ? COL_GOLD_LIGHT : COL_BRASS);
+
+    Rectangle inner = {box.x + 8, box.y + 8, box.width - 16, box.height - 16};
+    DrawRectangleRounded(inner, 0.05f, 4, isLegendary ? Color{82, 22, 24, 255} : COL_PARCHMENT);
+    DrawRectangleRoundedLinesEx(inner, 0.05f, 4, 1.2f, isLegendary ? COL_GOLD_MUTED : COL_PARCHMENT_EDGE);
+
+    // Larger illustrated card preview
+    Rectangle artBox = {inner.x + 10, inner.y + 10, 62, 84};
+    drawSpecialCardArt(item.id, artBox);
+
+    float infoX = inner.x + 82;
+    float infoW = inner.width - 92;
+    Color titleCol = isLegendary ? COL_GOLD_LIGHT : COL_PARCHMENT_INK;
+    Color bodyCol = isLegendary ? COL_PARCHMENT : COL_PARCHMENT_INK;
+    Color subCol = isLegendary ? COL_GOLD_MUTED : COL_INK_FADED;
+
+    DrawText(def.name, static_cast<int>(infoX), static_cast<int>(inner.y + 12), 16, titleCol);
+    std::string rarityStr = isLegendary ? "LEGENDARY" : "STANDARD";
+    std::string typeStr = (def.activation == ItemActivation::Passive) ? "PASSIVE" : "CONSUMABLE";
+    DrawText((rarityStr + "  |  " + typeStr).c_str(), static_cast<int>(infoX), static_cast<int>(inner.y + 33), 11, subCol);
+
+    drawWrappedText(def.description, infoX, inner.y + 52, infoW, 12, 16.0f, bodyCol);
+    drawWrappedText(def.conditionText, inner.x + 10, inner.y + 114, inner.width - 20, 11, 14.0f, subCol);
+
+    if (state.inventory.selectedSlot == inspectIdx) {
+        if (def.activation == ItemActivation::Consumable) {
+            drawSaloonPlaqueButton(useItemButtonRect(inspectIdx), "USE (STAGE 5)", COL_OAK_MID, COL_OAK_LIGHT, false, 12);
+        } else {
+            drawCenteredText("Auto-triggers if you would bust", inner.x + inner.width * 0.5f, inner.y + 150, 12, COL_GOLD_LIGHT);
+        }
+    } else {
+        drawCenteredText("Click item to pin / inspect", inner.x + inner.width * 0.5f, inner.y + 152, 11, subCol);
     }
 }
 
@@ -843,7 +1064,21 @@ void drawRoundOverlay(const GameState& state) {
 
     if (won) {
         drawCenteredText("Next Round Target: " + std::to_string(targetForRound(state.round + 1)),
-                         cx, parchment.y + 150, 17, COL_BURGUNDY);
+                         cx, parchment.y + 142, 16, COL_BURGUNDY);
+
+        if (state.hasRoundReward) {
+            const SpecialCardDef& reward = getSpecialCardDef(state.lastRoundReward);
+            Rectangle rewardBox = {parchment.x + 42, parchment.y + 168, parchment.width - 84, 58};
+            DrawRectangleRounded(rewardBox, 0.12f, 4, COL_PARCHMENT_MID);
+            DrawRectangleRoundedLinesEx(rewardBox, 0.12f, 4, 1.4f, COL_BRASS_DARK);
+            drawSpecialCardArt(state.lastRoundReward, {rewardBox.x + 10, rewardBox.y + 5, 34, 48});
+            DrawText("SPOILS ACQUIRED:", static_cast<int>(rewardBox.x + 54), static_cast<int>(rewardBox.y + 10), 11, COL_INK_FADED);
+            DrawText(reward.name, static_cast<int>(rewardBox.x + 54), static_cast<int>(rewardBox.y + 26), 16,
+                     (reward.rarity == ItemRarity::Legendary) ? COL_BURGUNDY : COL_PARCHMENT_INK);
+        } else {
+            drawCenteredText("Inventory Full (5 / 5 items)", cx, parchment.y + 186, 14, COL_INK_FADED);
+        }
+
         drawSaloonPlaqueButton(overlayActionButtonRect(), "NEXT ROUND", COL_FELT_BASE, COL_FELT_WARM, true, 19);
     } else {
         drawCenteredText("Reached Round " + std::to_string(state.round), cx, parchment.y + 150, 17, COL_BURGUNDY);
@@ -885,6 +1120,21 @@ Rectangle cardRect(std::size_t index, std::size_t handSize, float liftOffset) {
     return Rectangle{x, y, CARD_W, CARD_H};
 }
 
+Rectangle inventorySlotRect(int slotIndex) {
+    return Rectangle{56.0f, 264.0f + static_cast<float>(slotIndex) * 67.0f, 156.0f, 58.0f};
+}
+
+Rectangle inventoryInspectorRect(int slotIndex) {
+    Rectangle slot = inventorySlotRect(slotIndex);
+    float y = std::clamp(slot.y - 24.0f, 144.0f, static_cast<float>(SCREEN_HEIGHT) - 210.0f);
+    return Rectangle{236.0f, y, 340.0f, 190.0f};
+}
+
+Rectangle useItemButtonRect(int slotIndex) {
+    Rectangle box = inventoryInspectorRect(slotIndex);
+    return Rectangle{box.x + box.width - 144.0f, box.y + box.height - 42.0f, 126.0f, 28.0f};
+}
+
 Rectangle playButtonRect() {
     return Rectangle{974, 240, 184, 68};
 }
@@ -920,7 +1170,7 @@ Rectangle overlayActionButtonRect() {
 void drawGame(const GameState& state, const HandEvalResult& previewEval, const UiState& uiState) {
     drawSaloonTableEnvironment();
     drawTopLeftGameInfo(state);
-    drawLeftInventorySidebar();
+    drawLeftInventorySidebar(state, uiState);
     drawSaloonPlaqueButton(guideButtonRect(), "RULES", COL_OAK_MID, COL_OAK_LIGHT, true, 18);
 
     drawTopHandPreviewSlip(state, previewEval);
@@ -936,6 +1186,10 @@ void drawGame(const GameState& state, const HandEvalResult& previewEval, const U
 
     drawBottomScoringLedger(state, previewEval);
     drawDoubleDownPanel();
+
+    if (state.phase == RoundPhase::Playing && !uiState.showHandGuide) {
+        drawInventoryInspector(state, uiState);
+    }
 
     if (uiState.showHandGuide && state.phase == RoundPhase::Playing) {
         drawHandGuideOverlay();

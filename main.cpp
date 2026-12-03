@@ -38,7 +38,17 @@ void updatePlayingInput(GameState& state, UiState& uiState) {
             uiState.showHandGuide = false;
         }
         uiState.hoveredCardIndex = -1;
+        uiState.hoveredItemSlot = -1;
         return;
+    }
+
+    // Inventory hover detection
+    uiState.hoveredItemSlot = -1;
+    for (int i = 0; i < static_cast<int>(state.inventory.items.size()); ++i) {
+        if (CheckCollisionPointRec(mouse, ui::inventorySlotRect(i))) {
+            uiState.hoveredItemSlot = i;
+            break;
+        }
     }
 
     // Card hover detection using current animated card rectangle
@@ -56,10 +66,25 @@ void updatePlayingInput(GameState& state, UiState& uiState) {
 
     if (rightClicked) {
         clearSelection(state);
+        state.inventory.selectedSlot = -1;
     }
 
     if (!leftClicked) {
         return;
+    }
+
+    if (uiState.hoveredItemSlot >= 0) {
+        state.inventory.selectedSlot = (state.inventory.selectedSlot == uiState.hoveredItemSlot)
+                                           ? -1
+                                           : uiState.hoveredItemSlot;
+        return;
+    }
+
+    if (state.inventory.selectedSlot >= 0) {
+        if (CheckCollisionPointRec(mouse, ui::inventoryInspectorRect(state.inventory.selectedSlot))) {
+            return;
+        }
+        state.inventory.selectedSlot = -1;
     }
 
     if (uiState.hoveredCardIndex >= 0) {
@@ -95,7 +120,7 @@ int main() {
 
     GameState state;
     UiState uiState;
-    startRound(state, 1);
+    startNewMatch(state);
 
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
@@ -110,13 +135,14 @@ int main() {
             updatePlayingInput(state, uiState);
         } else {
             uiState.hoveredCardIndex = -1;
+            uiState.hoveredItemSlot = -1;
             uiState.showHandGuide = false;
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
                 CheckCollisionPointRec(GetMousePosition(), ui::overlayActionButtonRect())) {
                 if (state.phase == RoundPhase::RoundWon) {
                     startRound(state, state.round + 1);
                 } else {
-                    startRound(state, 1);
+                    startNewMatch(state);
                 }
             }
         }

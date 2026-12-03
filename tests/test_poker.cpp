@@ -1,8 +1,10 @@
 #include "card.hpp"
+#include "inventory.hpp"
 #include "poker.hpp"
 
 #include <cassert>
 #include <iostream>
+#include <random>
 #include <set>
 #include <utility>
 #include <vector>
@@ -175,10 +177,13 @@ void testRoundWinAndGameOver() {
     assert(state.phase == RoundPhase::RoundWon);
     assert(state.score >= state.targetScore);
 
-    // Advance to Round 2 -> higher target
+    // Advance to Round 2 -> higher target & reward item preserved across rounds
+    assert(state.hasRoundReward);
+    assert(state.inventory.items.size() == 1);
     startRound(state, 2);
     assert(state.round == 2);
     assert(state.targetScore > 300);
+    assert(state.inventory.items.size() == 1);
 
     // Run out of hands below target -> Game Over
     state.handsRemaining = 1;
@@ -189,12 +194,49 @@ void testRoundWinAndGameOver() {
     assert(state.phase == RoundPhase::GameOver);
 }
 
+void testInventorySystem() {
+    InventoryState inv;
+    inv.resetForNewMatch();
+
+    // Fist of Dollars! appears at most once per match
+    assert(inv.grantItem(SpecialCardId::FistOfDollars));
+    assert(!inv.canGrant(SpecialCardId::FistOfDollars));
+    assert(!inv.grantItem(SpecialCardId::FistOfDollars));
+
+    // Gold!!! and Thirsty Canteen appear at most twice per match
+    assert(inv.grantItem(SpecialCardId::Gold));
+    assert(inv.grantItem(SpecialCardId::Gold));
+    assert(!inv.canGrant(SpecialCardId::Gold));
+
+    assert(inv.grantItem(SpecialCardId::ThirstyCanteen));
+    assert(inv.grantItem(SpecialCardId::ThirstyCanteen));
+    assert(!inv.canGrant(SpecialCardId::ThirstyCanteen));
+
+    // Max 5 inventory slots reached
+    assert(inv.isFull());
+    assert(!inv.grantItem(SpecialCardId::HighNoon));
+
+    // Consuming a single-use item removes it from inventory
+    assert(inv.consumeAt(0));
+    assert(inv.items.size() == 4);
+    assert(!inv.isFull());
+
+    // Random grant still respects match appearance caps
+    std::mt19937 rng(42);
+    SpecialCardId granted = SpecialCardId::ICountTwo;
+    assert(grantRandomSpecialCardWithRng(inv, rng, granted));
+    assert(granted != SpecialCardId::FistOfDollars);
+    assert(granted != SpecialCardId::Gold);
+    assert(granted != SpecialCardId::ThirstyCanteen);
+}
+
 }  // namespace
 
 int main() {
     testDeckAndRoundSetup();
     testAllPokerHands();
     testRoundWinAndGameOver();
+    testInventorySystem();
     std::cout << "All poker logic tests passed!\n";
     return 0;
 }

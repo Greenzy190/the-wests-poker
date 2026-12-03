@@ -1,5 +1,6 @@
 #pragma once
 
+#include "inventory.hpp"
 #include <string>
 #include <vector>
 
@@ -68,8 +69,13 @@ struct GameState {
     static constexpr int INITIAL_HANDS = 4;
     static constexpr int INITIAL_DISCARDS = 3;
 
+    std::vector<Card> matchDeck;  // Master deck persisting across rounds in a match
     std::vector<Card> deck;
     std::vector<Card> hand;
+
+    InventoryState inventory;
+    bool hasRoundReward = false;
+    SpecialCardId lastRoundReward = SpecialCardId::ICountTwo;
 
     int round = 1;
     int score = 0;
