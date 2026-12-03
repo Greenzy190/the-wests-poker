@@ -9,43 +9,41 @@ namespace ui {
 
 namespace {
 
-// Old West Saloon Palette: Dark Oak, Warm Brown, Aged Parchment, Brass, Muted Gold, Subdued Burgundy
-const Color COL_OAK_DEEP      = {24, 14, 8, 255};
+// Antique Old West Saloon Palette
+const Color COL_OAK_DEEP      = {22, 13, 8, 255};
 const Color COL_OAK_DARK      = {38, 22, 12, 255};
 const Color COL_OAK_MID       = {58, 34, 19, 255};
-const Color COL_OAK_LIGHT     = {78, 47, 27, 255};
-const Color COL_OAK_GRAIN     = {30, 17, 9, 175};
+const Color COL_OAK_LIGHT     = {82, 50, 29, 255};
+const Color COL_OAK_GRAIN     = {28, 16, 8, 180};
 
-const Color COL_FELT_BASE     = {22, 48, 34, 255};
-const Color COL_FELT_WARM     = {30, 62, 43, 255};
-const Color COL_FELT_SHADOW   = {14, 32, 22, 255};
-const Color COL_FELT_STITCH   = {138, 108, 56, 140};
+const Color COL_FELT_BASE     = {20, 46, 32, 255};
+const Color COL_FELT_WARM     = {28, 60, 42, 255};
+const Color COL_FELT_SHADOW   = {12, 28, 19, 255};
+const Color COL_FELT_STITCH   = {142, 112, 58, 135};
 
-const Color COL_BRASS_DARK    = {110, 82, 38, 255};
+const Color COL_BRASS_DARK    = {108, 80, 36, 255};
 const Color COL_BRASS         = {168, 128, 60, 255};
 const Color COL_GOLD_MUTED    = {206, 168, 92, 255};
-const Color COL_GOLD_LIGHT    = {232, 198, 124, 255};
+const Color COL_GOLD_LIGHT    = {234, 200, 126, 255};
 
 const Color COL_PARCHMENT     = {234, 220, 188, 255};
 const Color COL_PARCHMENT_MID = {216, 196, 156, 255};
-const Color COL_PARCHMENT_EDGE= {184, 158, 114, 255};
+const Color COL_PARCHMENT_EDGE= {182, 156, 112, 255};
 const Color COL_PARCHMENT_INK = {44, 30, 20, 255};
 const Color COL_INK_FADED     = {108, 86, 58, 255};
 
 const Color COL_BURGUNDY_DARK = {68, 20, 22, 255};
 const Color COL_BURGUNDY      = {108, 32, 34, 255};
-const Color COL_BURGUNDY_WARM = {134, 44, 44, 255};
+const Color COL_BURGUNDY_WARM = {138, 44, 44, 255};
 
 const Color COL_INK_BLACK     = {32, 25, 20, 255};
 const Color COL_INK_RED       = {132, 30, 28, 255};
 
-constexpr float CARD_W = 90.0f;
-constexpr float CARD_H = 136.0f;
-constexpr float CARD_GAP = 10.0f;
-constexpr float FELT_X = 38.0f;
-constexpr float FELT_Y = 38.0f;
-constexpr float FELT_W = 924.0f;
-constexpr float FELT_H = 624.0f;
+constexpr float CARD_W = 84.0f;
+constexpr float CARD_H = 130.0f;
+constexpr float CARD_GAP = 6.0f;
+constexpr float PLAY_AREA_X = 242.0f;
+constexpr float PLAY_AREA_W = 716.0f;
 
 void drawTriCCW(Vector2 a, Vector2 b, Vector2 c, Color color) {
     float cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -61,13 +59,13 @@ void drawCenteredText(const std::string& text, float centerX, float y, int fontS
     DrawText(text.c_str(), static_cast<int>(centerX - width * 0.5f), static_cast<int>(y), fontSize, color);
 }
 
-void drawBrassRivet(float x, float y, float radius = 3.5f) {
+void drawBrassRivet(float x, float y, float radius = 3.2f) {
     DrawCircle(static_cast<int>(x + 0.5f), static_cast<int>(y + 1.0f), radius, COL_OAK_DEEP);
     DrawCircle(static_cast<int>(x), static_cast<int>(y), radius, COL_BRASS);
     DrawCircle(static_cast<int>(x - radius * 0.25f), static_cast<int>(y - radius * 0.25f), radius * 0.4f, COL_GOLD_LIGHT);
 }
 
-void drawCornerRivets(Rectangle rect, float inset = 8.0f, float radius = 3.2f) {
+void drawCornerRivets(Rectangle rect, float inset = 8.0f, float radius = 3.0f) {
     drawBrassRivet(rect.x + inset, rect.y + inset, radius);
     drawBrassRivet(rect.x + rect.width - inset, rect.y + inset, radius);
     drawBrassRivet(rect.x + inset, rect.y + rect.height - inset, radius);
@@ -128,27 +126,18 @@ void drawSuitIcon(Suit suit, float cx, float cy, float size, Color color) {
 
 void drawEngravedPortraitFrame(Rectangle artBox, Color inkColor) {
     DrawRectangleRec(artBox, COL_PARCHMENT_MID);
-    DrawRectangleLinesEx(artBox, 1.5f, inkColor);
+    DrawRectangleLinesEx(artBox, 1.4f, inkColor);
 
-    Rectangle inner = {artBox.x + 3.0f, artBox.y + 3.0f, artBox.width - 6.0f, artBox.height - 6.0f};
+    Rectangle inner = {artBox.x + 2.5f, artBox.y + 2.5f, artBox.width - 5.0f, artBox.height - 5.0f};
     DrawRectangleLinesEx(inner, 1.0f, COL_PARCHMENT_EDGE);
 
-    // Engraved woodcut corner notches
-    const float n = 5.0f;
-    DrawLineEx({artBox.x, artBox.y + n}, {artBox.x + n, artBox.y}, 1.5f, inkColor);
-    DrawLineEx({artBox.x + artBox.width - n, artBox.y}, {artBox.x + artBox.width, artBox.y + n}, 1.5f, inkColor);
-    DrawLineEx({artBox.x, artBox.y + artBox.height - n}, {artBox.x + n, artBox.y + artBox.height}, 1.5f, inkColor);
-    DrawLineEx({artBox.x + artBox.width - n, artBox.y + artBox.height}, {artBox.x + artBox.width, artBox.y + artBox.height - n}, 1.5f, inkColor);
-
-    // Subtle vintage horizontal woodcut hatch lines in upper corners
-    for (int i = 0; i < 4; ++i) {
-        float y = artBox.y + 7.0f + i * 3.0f;
-        DrawLineEx({artBox.x + 5.0f, y}, {artBox.x + 12.0f - i, y}, 1.0f, Color{138, 114, 80, 120});
-        DrawLineEx({artBox.x + artBox.width - 12.0f + i, y}, {artBox.x + artBox.width - 5.0f, y}, 1.0f, Color{138, 114, 80, 120});
-    }
+    const float n = 4.5f;
+    DrawLineEx({artBox.x, artBox.y + n}, {artBox.x + n, artBox.y}, 1.3f, inkColor);
+    DrawLineEx({artBox.x + artBox.width - n, artBox.y}, {artBox.x + artBox.width, artBox.y + n}, 1.3f, inkColor);
+    DrawLineEx({artBox.x, artBox.y + artBox.height - n}, {artBox.x + n, artBox.y + artBox.height}, 1.3f, inkColor);
+    DrawLineEx({artBox.x + artBox.width - n, artBox.y + artBox.height}, {artBox.x + artBox.width, artBox.y + artBox.height - n}, 1.3f, inkColor);
 }
 
-// Draws a crisp pixel-art sprite centered inside artBox at integer pixel scale.
 template <typename PaletteFn>
 void drawPixelSprite(Rectangle artBox, const char* const* rows, int rowCount, PaletteFn&& paletteFn) {
     int colCount = 0;
@@ -166,8 +155,8 @@ void drawPixelSprite(Rectangle artBox, const char* const* rows, int rowCount, Pa
     }
 
     const int scale = std::max(1, static_cast<int>(std::min(
-        (artBox.width - 4.0f) / static_cast<float>(colCount),
-        (artBox.height - 6.0f) / static_cast<float>(rowCount))));
+        (artBox.width - 2.0f) / static_cast<float>(colCount),
+        (artBox.height - 4.0f) / static_cast<float>(rowCount))));
     const int spriteW = colCount * scale;
     const int spriteH = rowCount * scale;
     const int startX = static_cast<int>(artBox.x + (artBox.width - spriteW) * 0.5f);
@@ -186,18 +175,17 @@ void drawPixelSprite(Rectangle artBox, const char* const* rows, int rowCount, Pa
 
 Color kingSpritePalette(char ch) {
     switch (ch) {
-        case 'H': return Color{92, 38, 25, 255};     // Cowboy hat brown
-        case 'h': return Color{122, 54, 36, 255};    // Cowboy hat highlight
-        case 'D': return Color{52, 20, 14, 255};     // Deep shadow / crease
-        case 'B': return Color{24, 16, 14, 255};     // Dark leather hatband
-        case 'R': return Color{158, 24, 24, 255};    // Crimson bandana
-        case 'r': return Color{190, 42, 36, 255};    // Crimson highlight
-        case 'K': return Color{108, 16, 18, 255};    // Deep crimson shadow
+        case 'H': return Color{92, 38, 25, 255};
+        case 'h': return Color{122, 54, 36, 255};
+        case 'D': return Color{52, 20, 14, 255};
+        case 'B': return Color{24, 16, 14, 255};
+        case 'R': return Color{158, 24, 24, 255};
+        case 'r': return Color{190, 42, 36, 255};
+        case 'K': return Color{108, 16, 18, 255};
         default:  return Color{0, 0, 0, 0};
     }
 }
 
-// Floating pixel-art cowboy hat & bandana (no head, face, or body)
 void drawCowboyKingArt(Rectangle artBox, Color /*suitColor*/) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
 
@@ -248,38 +236,32 @@ void drawSaloonQueenArt(Rectangle artBox, Color suitColor) {
     Color sil = COL_INK_BLACK;
     Color accent = (suitColor.r > 90) ? COL_BURGUNDY : COL_BRASS_DARK;
 
-    // Corset & shawl shoulder silhouette
-    drawTriCCW({cx - 22, bottom}, {cx + 22, bottom}, {cx, cy + 9}, sil);
-    DrawRectangle(static_cast<int>(cx - 14), static_cast<int>(cy + 22), 28, static_cast<int>(bottom - (cy + 22)), sil);
+    drawTriCCW({cx - 20, bottom}, {cx + 20, bottom}, {cx, cy + 9}, sil);
+    DrawRectangle(static_cast<int>(cx - 13), static_cast<int>(cy + 21), 26, static_cast<int>(bottom - (cy + 21)), sil);
 
-    // Victorian shawl neckline & bodice lace outlines
-    DrawLineEx({cx - 15, cy + 20}, {cx, cy + 29}, 1.5f, COL_PARCHMENT_MID);
-    DrawLineEx({cx + 15, cy + 20}, {cx, cy + 29}, 1.5f, COL_PARCHMENT_MID);
-    DrawLineEx({cx, cy + 24}, {cx, bottom - 2}, 1.2f, COL_GOLD_MUTED);
+    DrawLineEx({cx - 14, cy + 19}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
+    DrawLineEx({cx + 14, cy + 19}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
+    DrawLineEx({cx, cy + 23}, {cx, bottom - 2}, 1.2f, COL_GOLD_MUTED);
 
-    // Cameo brooch outline
-    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy + 22), 4.0f, COL_GOLD_LIGHT);
-    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 22), 2.0f, accent);
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy + 21), 3.8f, COL_GOLD_LIGHT);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 21), 1.8f, accent);
 
-    // Swept-up hair & blank head/neck silhouette (no facial details)
-    DrawRectangle(static_cast<int>(cx - 4), static_cast<int>(cy + 6), 8, 9, sil);
-    DrawCircle(static_cast<int>(cx - 8), static_cast<int>(cy + 1), 6.0f, sil);
-    DrawCircle(static_cast<int>(cx + 8), static_cast<int>(cy + 1), 6.0f, sil);
-    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, sil);
-    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.5f, COL_PARCHMENT_INK);
+    DrawRectangle(static_cast<int>(cx - 4), static_cast<int>(cy + 6), 8, 8, sil);
+    DrawCircle(static_cast<int>(cx - 7.5f), static_cast<int>(cy + 1), 5.5f, sil);
+    DrawCircle(static_cast<int>(cx + 7.5f), static_cast<int>(cy + 1), 5.5f, sil);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 9.5f, sil);
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, COL_PARCHMENT_INK);
 
-    // Victorian plumed saloon hat silhouette + layered feather outline
-    DrawRectangleRounded(Rectangle{cx - 12, cy - 23, 24, 12}, 0.45f, 6, accent);
-    DrawRectangleRoundedLinesEx(Rectangle{cx - 12, cy - 23, 24, 12}, 0.45f, 6, 1.2f, COL_INK_BLACK);
-    DrawRectangleRounded(Rectangle{cx - 23, cy - 13, 46, 5.0f}, 0.8f, 6, sil);
-    DrawLineEx({cx - 20, cy - 10.5f}, {cx + 20, cy - 10.5f}, 1.0f, COL_GOLD_MUTED);
+    DrawRectangleRounded(Rectangle{cx - 11, cy - 22, 22, 11}, 0.45f, 6, accent);
+    DrawRectangleRoundedLinesEx(Rectangle{cx - 11, cy - 22, 22, 11}, 0.45f, 6, 1.2f, COL_INK_BLACK);
+    DrawRectangleRounded(Rectangle{cx - 21, cy - 12, 42, 4.5f}, 0.8f, 6, sil);
+    DrawLineEx({cx - 18, cy - 10.0f}, {cx + 18, cy - 10.0f}, 1.0f, COL_GOLD_MUTED);
 
-    // Sweeping ostrich plume silhouette & outline
-    DrawCircle(static_cast<int>(cx + 9), static_cast<int>(cy - 24), 5.5f, COL_PARCHMENT);
-    DrawCircleLines(static_cast<int>(cx + 9), static_cast<int>(cy - 24), 5.5f, sil);
-    DrawCircle(static_cast<int>(cx + 16), static_cast<int>(cy - 20), 4.5f, COL_PARCHMENT);
-    DrawCircleLines(static_cast<int>(cx + 16), static_cast<int>(cy - 20), 4.5f, sil);
-    DrawLineEx({cx - 4, cy - 16}, {cx + 18, cy - 24}, 1.4f, COL_INK_BLACK);
+    DrawCircle(static_cast<int>(cx + 8), static_cast<int>(cy - 23), 5.0f, COL_PARCHMENT);
+    DrawCircleLines(static_cast<int>(cx + 8), static_cast<int>(cy - 23), 5.0f, sil);
+    DrawCircle(static_cast<int>(cx + 15), static_cast<int>(cy - 19), 4.0f, COL_PARCHMENT);
+    DrawCircleLines(static_cast<int>(cx + 15), static_cast<int>(cy - 19), 4.0f, sil);
+    DrawLineEx({cx - 4, cy - 15}, {cx + 16, cy - 23}, 1.3f, COL_INK_BLACK);
 }
 
 void drawDeputyJackArt(Rectangle artBox, Color suitColor) {
@@ -292,51 +274,44 @@ void drawDeputyJackArt(Rectangle artBox, Color suitColor) {
     Color sil = COL_INK_BLACK;
     Color accent = (suitColor.r > 90) ? COL_BURGUNDY : COL_BRASS_DARK;
 
-    // Vest & shirt shoulder silhouette
-    drawTriCCW({cx - 22, bottom}, {cx + 22, bottom}, {cx, cy + 8}, sil);
-    DrawRectangle(static_cast<int>(cx - 16), static_cast<int>(cy + 19), 32, static_cast<int>(bottom - (cy + 19)), sil);
+    drawTriCCW({cx - 20, bottom}, {cx + 20, bottom}, {cx, cy + 8}, sil);
+    DrawRectangle(static_cast<int>(cx - 15), static_cast<int>(cy + 18), 30, static_cast<int>(bottom - (cy + 18)), sil);
 
-    // Vest V-neck & button line outlines
-    DrawLineEx({cx - 9, cy + 13}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
-    DrawLineEx({cx + 9, cy + 13}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
-    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 31), 1.5f, COL_GOLD_MUTED);
-    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 36), 1.5f, COL_GOLD_MUTED);
+    DrawLineEx({cx - 8, cy + 12}, {cx, cy + 26}, 1.3f, COL_PARCHMENT_MID);
+    DrawLineEx({cx + 8, cy + 12}, {cx, cy + 26}, 1.3f, COL_PARCHMENT_MID);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 29), 1.4f, COL_GOLD_MUTED);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 34), 1.4f, COL_GOLD_MUTED);
 
-    // Deputy neckerchief outline
-    drawTriCCW({cx - 8, cy + 11}, {cx + 8, cy + 11}, {cx, cy + 20}, accent);
-    DrawLineEx({cx - 8, cy + 11}, {cx, cy + 20}, 1.0f, COL_PARCHMENT);
-    DrawLineEx({cx + 8, cy + 11}, {cx, cy + 20}, 1.0f, COL_PARCHMENT);
+    drawTriCCW({cx - 7, cy + 10}, {cx + 7, cy + 10}, {cx, cy + 19}, accent);
+    DrawLineEx({cx - 7, cy + 10}, {cx, cy + 19}, 1.0f, COL_PARCHMENT);
+    DrawLineEx({cx + 7, cy + 10}, {cx, cy + 19}, 1.0f, COL_PARCHMENT);
 
-    // Blank head & neck silhouette (zero facial details)
-    DrawRectangle(static_cast<int>(cx - 4.5f), static_cast<int>(cy + 5), 9, 8, sil);
-    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, sil);
-    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.5f, COL_PARCHMENT_INK);
+    DrawRectangle(static_cast<int>(cx - 4), static_cast<int>(cy + 5), 8, 8, sil);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 9.5f, sil);
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, COL_PARCHMENT_INK);
 
-    // Tilted Deputy campaign hat with upturned side brim outline
-    DrawRectangleRounded(Rectangle{cx - 12, cy - 25, 24, 14}, 0.3f, 5, sil);
-    DrawRectangle(static_cast<int>(cx - 12), static_cast<int>(cy - 14), 24, 3, COL_GOLD_MUTED);
-    DrawRectangleRounded(Rectangle{cx - 21, cy - 12, 42, 4.5f}, 0.7f, 6, sil);
-    // Upturned left brim accent line
-    DrawLineEx({cx - 21, cy - 11}, {cx - 14, cy - 16}, 2.5f, sil);
-    DrawLineEx({cx - 20, cy - 11}, {cx - 14, cy - 15}, 1.0f, COL_PARCHMENT_EDGE);
+    DrawRectangleRounded(Rectangle{cx - 11, cy - 24, 22, 13}, 0.3f, 5, sil);
+    DrawRectangle(static_cast<int>(cx - 11), static_cast<int>(cy - 13), 22, 3, COL_GOLD_MUTED);
+    DrawRectangleRounded(Rectangle{cx - 19, cy - 11, 38, 4.2f}, 0.7f, 6, sil);
+    DrawLineEx({cx - 19, cy - 10}, {cx - 13, cy - 15}, 2.2f, sil);
+    DrawLineEx({cx - 18, cy - 10}, {cx - 13, cy - 14}, 1.0f, COL_PARCHMENT_EDGE);
 
-    // 6-point Deputy Sheriff Star outline on left chest
-    DrawPolyLinesEx(Vector2{cx - 10, cy + 25}, 6, 5.2f, 0.0f, 1.5f, COL_GOLD_LIGHT);
+    DrawPolyLinesEx(Vector2{cx - 9, cy + 24}, 6, 4.8f, 0.0f, 1.4f, COL_GOLD_LIGHT);
 }
 
 void drawPipGrid(Rank rank, Suit suit, Rectangle artBox, Color suitColor) {
     int count = static_cast<int>(rank);
-    float left = artBox.x + 13.0f;
-    float right = artBox.x + artBox.width - 13.0f;
+    float left = artBox.x + 12.0f;
+    float right = artBox.x + artBox.width - 12.0f;
     float midX = artBox.x + artBox.width * 0.5f;
 
-    float top = artBox.y + 12.0f;
-    float bot = artBox.y + artBox.height - 12.0f;
+    float top = artBox.y + 11.0f;
+    float bot = artBox.y + artBox.height - 11.0f;
     float midY = artBox.y + artBox.height * 0.5f;
     float q1 = top + (bot - top) * 0.33f;
     float q3 = top + (bot - top) * 0.67f;
 
-    float pipSize = 10.5f;
+    float pipSize = 9.5f;
     auto pip = [&](float x, float y) {
         drawSuitIcon(suit, x, y, pipSize, suitColor);
     };
@@ -420,21 +395,17 @@ void drawPipGrid(Rank rank, Suit suit, Rectangle artBox, Color suitColor) {
 }
 
 void drawPlayingCard(const Card& card, Rectangle rect, bool hovered) {
-    // Cast soft shadow onto the green felt away from overhead saloon lamp
     Rectangle shadow = {rect.x + 4.0f, rect.y + 7.0f, rect.width, rect.height};
     DrawRectangleRounded(shadow, 0.10f, 8, Color{6, 12, 8, 130});
 
-    // Aged parchment card stock
     Color cardFill = card.selected ? Color{244, 232, 202, 255} : COL_PARCHMENT;
     DrawRectangleRounded(rect, 0.10f, 8, cardFill);
 
-    // Subtle weathered parchment inner inset
     Rectangle innerMargin = {rect.x + 4.0f, rect.y + 4.0f, rect.width - 8.0f, rect.height - 8.0f};
     DrawRectangleRoundedLinesEx(innerMargin, 0.08f, 6, 1.0f, COL_PARCHMENT_EDGE);
 
-    // Card outline (brass-gold glow when selected, warm bronze on hover)
     Color borderCol = COL_PARCHMENT_EDGE;
-    float borderThick = 1.6f;
+    float borderThick = 1.5f;
     if (card.selected) {
         borderCol = COL_GOLD_LIGHT;
         borderThick = 3.0f;
@@ -447,21 +418,19 @@ void drawPlayingCard(const Card& card, Rectangle rect, bool hovered) {
     Color suitColor = isRedSuit(card.suit) ? COL_INK_RED : COL_INK_BLACK;
     std::string rStr = rankLabel(card.rank);
 
-    // Traditional card corner typography + suit pips
-    int cornerFont = (card.rank == Rank::Ten) ? 15 : 17;
-    DrawText(rStr.c_str(), static_cast<int>(rect.x + 8), static_cast<int>(rect.y + 6), cornerFont, suitColor);
-    drawSuitIcon(card.suit, rect.x + 13.5f, rect.y + 30.0f, 9.5f, suitColor);
+    int cornerFont = (card.rank == Rank::Ten) ? 14 : 16;
+    DrawText(rStr.c_str(), static_cast<int>(rect.x + 7), static_cast<int>(rect.y + 6), cornerFont, suitColor);
+    drawSuitIcon(card.suit, rect.x + 12.5f, rect.y + 28.0f, 9.0f, suitColor);
 
     int rW = MeasureText(rStr.c_str(), cornerFont);
     DrawText(rStr.c_str(),
-             static_cast<int>(rect.x + rect.width - 8 - rW),
-             static_cast<int>(rect.y + rect.height - 23),
+             static_cast<int>(rect.x + rect.width - 7 - rW),
+             static_cast<int>(rect.y + rect.height - 22),
              cornerFont,
              suitColor);
-    drawSuitIcon(card.suit, rect.x + rect.width - 13.5f, rect.y + rect.height - 31.0f, 9.5f, suitColor);
+    drawSuitIcon(card.suit, rect.x + rect.width - 12.5f, rect.y + rect.height - 29.0f, 9.0f, suitColor);
 
-    // Center Western artwork frame
-    Rectangle artBox = {rect.x + 16.0f, rect.y + 26.0f, rect.width - 32.0f, rect.height - 52.0f};
+    Rectangle artBox = {rect.x + 15.0f, rect.y + 25.0f, rect.width - 30.0f, rect.height - 50.0f};
     if (card.rank == Rank::King) {
         drawCowboyKingArt(artBox, suitColor);
     } else if (card.rank == Rank::Queen) {
@@ -471,19 +440,18 @@ void drawPlayingCard(const Card& card, Rectangle rect, bool hovered) {
     } else if (card.rank == Rank::Ace) {
         float cx = artBox.x + artBox.width * 0.5f;
         float cy = artBox.y + artBox.height * 0.5f;
-        DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 24.0f, COL_BRASS_DARK);
-        DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 19.0f, COL_PARCHMENT_EDGE);
-        DrawPolyLinesEx(Vector2{cx, cy}, 4, 27.0f, 0.0f, 1.0f, COL_BRASS_DARK);
-        drawSuitIcon(card.suit, cx, cy, 26.0f, suitColor);
+        DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 22.0f, COL_BRASS_DARK);
+        DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy), 17.0f, COL_PARCHMENT_EDGE);
+        DrawPolyLinesEx(Vector2{cx, cy}, 4, 24.0f, 0.0f, 1.0f, COL_BRASS_DARK);
+        drawSuitIcon(card.suit, cx, cy, 24.0f, suitColor);
     } else {
         drawPipGrid(card.rank, card.suit, artBox, suitColor);
     }
 
-    // Engraved brass pin indicator when card is selected
     if (card.selected) {
-        Rectangle tag = {rect.x + rect.width * 0.5f - 20.0f, rect.y - 10.0f, 40.0f, 16.0f};
+        Rectangle tag = {rect.x + rect.width * 0.5f - 19.0f, rect.y - 10.0f, 38.0f, 15.0f};
         DrawRectangleRounded(tag, 0.45f, 4, COL_BURGUNDY);
-        DrawRectangleRoundedLinesEx(tag, 0.45f, 4, 1.4f, COL_GOLD_LIGHT);
+        DrawRectangleRoundedLinesEx(tag, 0.45f, 4, 1.3f, COL_GOLD_LIGHT);
         drawCenteredText("HELD", rect.x + rect.width * 0.5f, rect.y - 7.5f, 10, COL_GOLD_LIGHT);
     }
 }
@@ -491,7 +459,7 @@ void drawPlayingCard(const Card& card, Rectangle rect, bool hovered) {
 void drawSaloonTableEnvironment() {
     ClearBackground(COL_OAK_DEEP);
 
-    // Rustic dark oak table outer planks (horizontal & vertical carved rail)
+    // Rustic dark oak table planks
     for (int y = 0; y < SCREEN_HEIGHT; y += 36) {
         Color band = ((y / 36) % 2 == 0) ? COL_OAK_DARK : Color{32, 18, 10, 255};
         DrawRectangle(0, y, SCREEN_WIDTH, 35, band);
@@ -501,212 +469,30 @@ void drawSaloonTableEnvironment() {
     }
 
     // Carved wooden poker table rim framing the felt
-    Rectangle woodRail = {18, 18, SCREEN_WIDTH - 36, SCREEN_HEIGHT - 36};
-    DrawRectangleRounded(woodRail, 0.05f, 10, COL_OAK_MID);
-    DrawRectangleRoundedLinesEx(woodRail, 0.05f, 10, 3.0f, COL_OAK_LIGHT);
-    DrawRectangleRoundedLinesEx({24, 24, SCREEN_WIDTH - 48, SCREEN_HEIGHT - 48}, 0.045f, 10, 2.0f, COL_BRASS_DARK);
+    Rectangle woodRail = {14, 14, SCREEN_WIDTH - 28, SCREEN_HEIGHT - 28};
+    DrawRectangleRounded(woodRail, 0.04f, 10, COL_OAK_MID);
+    DrawRectangleRoundedLinesEx(woodRail, 0.04f, 10, 3.0f, COL_OAK_LIGHT);
+    DrawRectangleRoundedLinesEx({20, 20, SCREEN_WIDTH - 40, SCREEN_HEIGHT - 40}, 0.035f, 10, 2.0f, COL_BRASS_DARK);
 
-    // Brass corner brackets on the wooden table rim
-    drawBrassRivet(32, 32, 4.5f);
-    drawBrassRivet(SCREEN_WIDTH - 32, 32, 4.5f);
-    drawBrassRivet(32, SCREEN_HEIGHT - 32, 4.5f);
-    drawBrassRivet(SCREEN_WIDTH - 32, SCREEN_HEIGHT - 32, 4.5f);
+    drawBrassRivet(28, 28, 4.5f);
+    drawBrassRivet(SCREEN_WIDTH - 28, 28, 4.5f);
+    drawBrassRivet(28, SCREEN_HEIGHT - 28, 4.5f);
+    drawBrassRivet(SCREEN_WIDTH - 28, SCREEN_HEIGHT - 28, 4.5f);
 
-    // Flat dark saloon green felt surface
-    Rectangle felt = {FELT_X, FELT_Y, FELT_W, FELT_H};
-    DrawRectangleRounded(felt, 0.045f, 10, COL_FELT_BASE);
+    // Flat deep green saloon poker felt
+    Rectangle felt = {28, 28, SCREEN_WIDTH - 56, SCREEN_HEIGHT - 56};
+    DrawRectangleRounded(felt, 0.035f, 10, COL_FELT_BASE);
+    DrawRectangleRoundedLinesEx(felt, 0.035f, 10, 5.0f, COL_FELT_SHADOW);
 
-    // Inner bevel shadow from the oak rail onto the felt
-    DrawRectangleRoundedLinesEx(felt, 0.045f, 10, 5.0f, COL_FELT_SHADOW);
+    // Subtle warm overhead oil-lamp lighting pool
+    float flicker = 0.5f + 0.5f * std::sin(static_cast<float>(GetTime()) * 2.5f);
+    unsigned char glowA1 = static_cast<unsigned char>(24 + flicker * 5);
+    unsigned char glowA2 = static_cast<unsigned char>(14 + flicker * 4);
+    DrawCircle(600, 340, 410.0f, Color{48, 86, 54, glowA1});
+    DrawCircle(600, 320, 250.0f, Color{198, 152, 74, glowA2});
 
-    // Subtle warm overhead oil-lamp lighting pool in the center of the felt
-    float flicker = 0.5f + 0.5f * std::sin(static_cast<float>(GetTime()) * 2.7f);
-    unsigned char glowA1 = static_cast<unsigned char>(26 + flicker * 6);
-    unsigned char glowA2 = static_cast<unsigned char>(16 + flicker * 4);
-    DrawCircle(500, 330, 360.0f, Color{48, 86, 54, glowA1});
-    DrawCircle(500, 310, 230.0f, Color{198, 152, 74, glowA2});
-
-    // Decorative gold-ochre stitched table line inside felt
-    Rectangle stitch = {FELT_X + 12, FELT_Y + 12, FELT_W - 24, FELT_H - 24};
-    DrawRectangleRoundedLinesEx(stitch, 0.04f, 10, 1.5f, COL_FELT_STITCH);
-
-    // Faint etched suits in the four corners of the felt
-    Color etched = Color{14, 34, 23, 140};
-    drawSuitIcon(Suit::Spades, FELT_X + 34, FELT_Y + 106, 16.0f, etched);
-    drawSuitIcon(Suit::Hearts, FELT_X + FELT_W - 34, FELT_Y + 106, 16.0f, etched);
-    drawSuitIcon(Suit::Clubs, FELT_X + 34, FELT_Y + FELT_H - 34, 16.0f, etched);
-    drawSuitIcon(Suit::Diamonds, FELT_X + FELT_W - 34, FELT_Y + FELT_H - 34, 16.0f, etched);
-}
-
-void drawWoodenSignHeader(const GameState& state) {
-    // Hanging oak saloon sign (top-left)
-    Rectangle sign = {54, 48, 286, 82};
-    DrawRectangleRounded({sign.x + 3, sign.y + 5, sign.width, sign.height}, 0.08f, 6, Color{8, 14, 10, 150});
-    DrawRectangleRounded(sign, 0.08f, 6, COL_OAK_DARK);
-    DrawRectangleRoundedLinesEx(sign, 0.08f, 6, 2.5f, COL_BRASS);
-    DrawRectangleRoundedLinesEx({sign.x + 4, sign.y + 4, sign.width - 8, sign.height - 8}, 0.06f, 6, 1.0f, COL_OAK_LIGHT);
-    drawCornerRivets(sign, 9.0f, 3.0f);
-
-    float cx = sign.x + sign.width * 0.5f;
-    drawCenteredText("THE WEST'S POKER", cx, sign.y + 16, 21, COL_GOLD_LIGHT);
-
-    // Engraved brass plate for Round
-    Rectangle plate = {cx - 66.0f, sign.y + 46, 132.0f, 24.0f};
-    DrawRectangleRounded(plate, 0.25f, 4, COL_BURGUNDY_DARK);
-    DrawRectangleRoundedLinesEx(plate, 0.25f, 4, 1.5f, COL_BRASS);
-    drawCenteredText("ROUND " + std::to_string(state.round), cx, sign.y + 51, 15, COL_PARCHMENT);
-}
-
-void drawLedgerPlaque(const GameState& state) {
-    // Open leather-bound saloon ledger (top-center)
-    Rectangle cover = {356, 48, 336, 82};
-    DrawRectangleRounded({cover.x + 3, cover.y + 5, cover.width, cover.height}, 0.08f, 6, Color{8, 14, 10, 150});
-    DrawRectangleRounded(cover, 0.08f, 6, COL_OAK_DARK);
-    DrawRectangleRoundedLinesEx(cover, 0.08f, 6, 2.2f, COL_BRASS);
-
-    // Two aged parchment pages inside the ledger
-    Rectangle leftPage = {cover.x + 8, cover.y + 7, cover.width * 0.5f - 11, cover.height - 20};
-    Rectangle rightPage = {cover.x + cover.width * 0.5f + 3, cover.y + 7, cover.width * 0.5f - 11, cover.height - 20};
-    DrawRectangleRounded(leftPage, 0.06f, 4, COL_PARCHMENT);
-    DrawRectangleRounded(rightPage, 0.06f, 4, COL_PARCHMENT);
-    DrawLineEx({cover.x + cover.width * 0.5f, cover.y + 6}, {cover.x + cover.width * 0.5f, cover.y + cover.height - 12}, 2.0f, COL_OAK_MID);
-
-    // Target page
-    float leftCx = leftPage.x + leftPage.width * 0.5f;
-    drawCenteredText("TARGET SCORE", leftCx, leftPage.y + 7, 11, COL_INK_FADED);
-    drawCenteredText(std::to_string(state.targetScore), leftCx, leftPage.y + 24, 24, COL_BURGUNDY);
-
-    // Current Score page
-    float rightCx = rightPage.x + rightPage.width * 0.5f;
-    drawCenteredText("YOUR SCORE", rightCx, rightPage.y + 7, 11, COL_INK_FADED);
-    Color scoreCol = (state.score >= state.targetScore) ? Color{32, 92, 46, 255} : COL_PARCHMENT_INK;
-    drawCenteredText(std::to_string(state.score), rightCx, rightPage.y + 24, 24, scoreCol);
-
-    // Brass tally progress bar along bottom edge of ledger
-    float barX = cover.x + 12;
-    float barY = cover.y + cover.height - 9;
-    float barW = cover.width - 24;
-    float progress = (state.targetScore > 0)
-                         ? std::min(1.0f, static_cast<float>(state.score) / static_cast<float>(state.targetScore))
-                         : 0.0f;
-    DrawRectangleRounded({barX, barY, barW, 5}, 0.5f, 4, COL_OAK_DEEP);
-    if (progress > 0.0f) {
-        DrawRectangleRounded({barX, barY, std::max(6.0f, barW * progress), 5}, 0.5f, 4, COL_GOLD_MUTED);
-    }
-}
-
-void drawResourceTokenTray(const GameState& state) {
-    // Oak & brass token rack (top-right)
-    Rectangle tray = {708, 48, 238, 82};
-    DrawRectangleRounded({tray.x + 3, tray.y + 5, tray.width, tray.height}, 0.08f, 6, Color{8, 14, 10, 150});
-    DrawRectangleRounded(tray, 0.08f, 6, COL_OAK_DARK);
-    DrawRectangleRoundedLinesEx(tray, 0.08f, 6, 2.2f, COL_BRASS);
-    drawCornerRivets(tray, 8.0f, 2.8f);
-
-    float halfW = (tray.width - 24) * 0.5f;
-    Rectangle handsSlot = {tray.x + 9, tray.y + 9, halfW, tray.height - 18};
-    Rectangle discSlot = {tray.x + 15 + halfW, tray.y + 9, halfW, tray.height - 18};
-
-    DrawRectangleRounded(handsSlot, 0.10f, 4, COL_OAK_DEEP);
-    DrawRectangleRoundedLinesEx(handsSlot, 0.10f, 4, 1.2f, COL_BRASS_DARK);
-    DrawRectangleRounded(discSlot, 0.10f, 4, COL_OAK_DEEP);
-    DrawRectangleRoundedLinesEx(discSlot, 0.10f, 4, 1.2f, COL_BRASS_DARK);
-
-    // Hands counter + stacked brass chip graphic
-    float hCx = handsSlot.x + halfW * 0.5f;
-    drawCenteredText("HANDS", hCx, handsSlot.y + 6, 12, COL_GOLD_MUTED);
-    drawCenteredText(std::to_string(state.handsRemaining), hCx - 12, handsSlot.y + 25, 26, COL_PARCHMENT);
-    for (int i = 0; i < std::min(state.handsRemaining, 4); ++i) {
-        DrawCircle(static_cast<int>(hCx + 20), static_cast<int>(handsSlot.y + 44 - i * 4), 7.5f, COL_BRASS);
-        DrawCircleLines(static_cast<int>(hCx + 20), static_cast<int>(handsSlot.y + 44 - i * 4), 7.5f, COL_GOLD_LIGHT);
-    }
-
-    // Discards counter + stacked burgundy wax token graphic
-    float dCx = discSlot.x + halfW * 0.5f;
-    drawCenteredText("DISCARDS", dCx, discSlot.y + 6, 12, Color{208, 146, 138, 255});
-    drawCenteredText(std::to_string(state.discardsRemaining), dCx - 12, discSlot.y + 25, 26, COL_PARCHMENT);
-    for (int i = 0; i < std::min(state.discardsRemaining, 3); ++i) {
-        DrawCircle(static_cast<int>(dCx + 20), static_cast<int>(discSlot.y + 44 - i * 4), 7.5f, COL_BURGUNDY);
-        DrawCircleLines(static_cast<int>(dCx + 20), static_cast<int>(discSlot.y + 44 - i * 4), 7.5f, COL_GOLD_MUTED);
-    }
-}
-
-void drawPhysicalDeckStack(const GameState& state) {
-    float x = 66.0f;
-    float y = 152.0f;
-    float w = 64.0f;
-    float h = 92.0f;
-
-    int layers = state.deck.empty() ? 0 : std::max(1, static_cast<int>(state.deck.size() / 11) + 1);
-    for (int i = 0; i < layers; ++i) {
-        float ox = x + i * 2.0f;
-        float oy = y - i * 2.0f;
-        DrawRectangleRounded({ox + 3, oy + 4, w, h}, 0.10f, 6, Color{8, 14, 10, 120});
-        DrawRectangleRounded({ox, oy, w, h}, 0.10f, 6, COL_PARCHMENT_MID);
-        DrawRectangleRoundedLinesEx({ox, oy, w, h}, 0.10f, 6, 1.4f, COL_PARCHMENT_INK);
-        if (i == layers - 1) {
-            Rectangle back = {ox + 5, oy + 5, w - 10, h - 10};
-            DrawRectangleRounded(back, 0.08f, 4, COL_BURGUNDY_DARK);
-            DrawRectangleRoundedLinesEx(back, 0.08f, 4, 1.2f, COL_GOLD_MUTED);
-            DrawPolyLinesEx(Vector2{ox + w * 0.5f, oy + h * 0.5f}, 4, 16.0f, 0.0f, 1.2f, COL_GOLD_MUTED);
-            drawSuitIcon(Suit::Spades, ox + w * 0.5f, oy + h * 0.5f, 11.0f, COL_GOLD_LIGHT);
-        }
-    }
-
-    // Small engraved brass tag under the deck stack
-    Rectangle tag = {x - 4, y + h + 6, w + 14, 22};
-    DrawRectangleRounded(tag, 0.25f, 4, COL_OAK_DARK);
-    DrawRectangleRoundedLinesEx(tag, 0.25f, 4, 1.2f, COL_BRASS);
-    drawCenteredText("DECK " + std::to_string(state.deck.size()), tag.x + tag.width * 0.5f, tag.y + 4, 12, COL_PARCHMENT);
-}
-
-void drawParchmentHandRibbon(const GameState& state, const HandEvalResult& previewEval) {
-    Rectangle slip = {174, 152, 652, 74};
-    DrawRectangleRounded({slip.x + 3, slip.y + 4, slip.width, slip.height}, 0.08f, 6, Color{8, 14, 10, 130});
-    DrawRectangleRounded(slip, 0.08f, 6, COL_PARCHMENT);
-    DrawRectangleRoundedLinesEx(slip, 0.08f, 6, 2.0f, COL_BRASS_DARK);
-    DrawRectangleRoundedLinesEx({slip.x + 4, slip.y + 4, slip.width - 8, slip.height - 8}, 0.06f, 6, 1.0f, COL_PARCHMENT_EDGE);
-    drawCornerRivets(slip, 9.0f, 2.5f);
-
-    int selCount = countSelected(state);
-    if (previewEval.type != PokerHandType::None) {
-        // Left: Hand Name & selected count
-        DrawText(("SELECTED " + std::to_string(selCount) + "/5").c_str(),
-                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 12), 12, COL_INK_FADED);
-        DrawText(previewEval.name.c_str(),
-                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 30), 24, COL_PARCHMENT_INK);
-
-        // Right: Brass Chips Seal x Burgundy Mult Seal = Score
-        Rectangle chipsSeal = {slip.x + 298, slip.y + 16, 128, 42};
-        DrawRectangleRounded(chipsSeal, 0.16f, 4, COL_OAK_DARK);
-        DrawRectangleRoundedLinesEx(chipsSeal, 0.16f, 4, 1.5f, COL_BRASS);
-        drawCenteredText("CHIPS", chipsSeal.x + 64, chipsSeal.y + 4, 10, COL_GOLD_MUTED);
-        std::string chipStr = std::to_string(previewEval.baseChips) + "+" + std::to_string(previewEval.cardChips) +
-                              "=" + std::to_string(previewEval.totalChips);
-        drawCenteredText(chipStr, chipsSeal.x + 64, chipsSeal.y + 18, 16, COL_PARCHMENT);
-
-        drawCenteredText("x", slip.x + 440, slip.y + 27, 20, COL_PARCHMENT_INK);
-
-        Rectangle multSeal = {slip.x + 454, slip.y + 16, 76, 42};
-        DrawRectangleRounded(multSeal, 0.16f, 4, COL_BURGUNDY);
-        DrawRectangleRoundedLinesEx(multSeal, 0.16f, 4, 1.5f, COL_GOLD_MUTED);
-        drawCenteredText("MULT", multSeal.x + 38, multSeal.y + 4, 10, COL_PARCHMENT_MID);
-        drawCenteredText(std::to_string(previewEval.mult), multSeal.x + 38, multSeal.y + 18, 18, COL_GOLD_LIGHT);
-
-        drawCenteredText("=", slip.x + 544, slip.y + 27, 20, COL_PARCHMENT_INK);
-        drawCenteredText("+" + std::to_string(previewEval.totalScore), slip.x + 596, slip.y + 24, 24, COL_BURGUNDY);
-    } else {
-        drawCenteredText("SALOON TABLE  -  SELECT 1 TO 5 CARDS", slip.x + slip.width * 0.5f, slip.y + 16, 17, COL_PARCHMENT_INK);
-        drawCenteredText("Click cards to hold them, then Play Hand or Discard", slip.x + slip.width * 0.5f, slip.y + 42, 14, COL_INK_FADED);
-    }
-
-    // Floating stamped result ribbon below the slip when an action just happened
-    if (state.bannerTimer > 0.0f && !state.lastActionBanner.empty()) {
-        Rectangle banner = {500.0f - 165.0f, 232.0f, 330.0f, 30.0f};
-        DrawRectangleRounded(banner, 0.30f, 6, COL_BURGUNDY_DARK);
-        DrawRectangleRoundedLinesEx(banner, 0.30f, 6, 1.8f, COL_GOLD_LIGHT);
-        drawCenteredText(state.lastActionBanner, 500.0f, banner.y + 7, 16, COL_GOLD_LIGHT);
-    }
+    Rectangle stitch = {36, 36, SCREEN_WIDTH - 72, SCREEN_HEIGHT - 72};
+    DrawRectangleRoundedLinesEx(stitch, 0.03f, 10, 1.4f, COL_FELT_STITCH);
 }
 
 void drawSaloonPlaqueButton(Rectangle rect, const std::string& label, Color faceCol, Color hoverCol, bool enabled, int fontSize = 18) {
@@ -717,13 +503,10 @@ void drawSaloonPlaqueButton(Rectangle rect, const std::string& label, Color face
     Color outerRim = enabled ? (hovered ? COL_GOLD_LIGHT : COL_BRASS) : COL_OAK_LIGHT;
     Color textCol = enabled ? COL_PARCHMENT : Color{122, 106, 88, 200};
 
-    // Beveled oak drop shadow
-    DrawRectangleRounded({rect.x + 3, rect.y + 5, rect.width, rect.height}, 0.16f, 6, Color{6, 12, 8, 145});
-    // Outer brass casing
-    DrawRectangleRounded(rect, 0.16f, 6, fill);
-    DrawRectangleRoundedLinesEx(rect, 0.16f, 6, 2.4f, outerRim);
-    // Inner engraved brass rule
-    DrawRectangleRoundedLinesEx({rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8}, 0.12f, 6, 1.0f,
+    DrawRectangleRounded({rect.x + 3, rect.y + 5, rect.width, rect.height}, 0.14f, 6, Color{6, 12, 8, 145});
+    DrawRectangleRounded(rect, 0.14f, 6, fill);
+    DrawRectangleRoundedLinesEx(rect, 0.14f, 6, 2.4f, outerRim);
+    DrawRectangleRoundedLinesEx({rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8}, 0.10f, 6, 1.0f,
                                 enabled ? COL_BRASS_DARK : Color{64, 52, 42, 180});
 
     if (enabled) {
@@ -738,30 +521,253 @@ void drawSaloonPlaqueButton(Rectangle rect, const std::string& label, Color face
              textCol);
 }
 
-void drawBrassTokenButton(Rectangle rect, const std::string& label, bool enabled) {
-    Vector2 mouse = GetMousePosition();
-    bool hovered = enabled && CheckCollisionPointRec(mouse, rect);
+void drawTopLeftGameInfo(const GameState& state) {
+    // Title & Round # plaque (x=42, y=42, w=184, h=86)
+    Rectangle sign = {42, 42, 184, 86};
+    DrawRectangleRounded({sign.x + 3, sign.y + 4, sign.width, sign.height}, 0.08f, 6, Color{8, 14, 10, 145});
+    DrawRectangleRounded(sign, 0.08f, 6, COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(sign, 0.08f, 6, 2.4f, COL_BRASS);
+    drawCornerRivets(sign, 8.0f, 2.6f);
 
-    Color fill = enabled ? (hovered ? COL_BRASS : COL_OAK_MID) : Color{38, 28, 22, 210};
-    Color rim = enabled ? (hovered ? COL_GOLD_LIGHT : COL_BRASS) : COL_OAK_LIGHT;
-    Color textCol = enabled ? (hovered ? COL_OAK_DEEP : COL_GOLD_LIGHT) : Color{118, 104, 88, 190};
+    float cx = sign.x + sign.width * 0.5f;
+    drawCenteredText("THE WEST'S", cx, sign.y + 11, 14, COL_GOLD_MUTED);
+    drawCenteredText("POKER", cx, sign.y + 27, 22, COL_GOLD_LIGHT);
 
-    DrawRectangleRounded({rect.x + 2, rect.y + 4, rect.width, rect.height}, 0.45f, 8, Color{6, 12, 8, 130});
-    DrawRectangleRounded(rect, 0.45f, 8, fill);
-    DrawRectangleRoundedLinesEx(rect, 0.45f, 8, 2.2f, rim);
+    Rectangle roundPlate = {cx - 58.0f, sign.y + 55, 116.0f, 22.0f};
+    DrawRectangleRounded(roundPlate, 0.25f, 4, COL_BURGUNDY_DARK);
+    DrawRectangleRoundedLinesEx(roundPlate, 0.25f, 4, 1.3f, COL_BRASS);
+    drawCenteredText("ROUND " + std::to_string(state.round), cx, sign.y + 59, 13, COL_PARCHMENT);
 
-    int textW = MeasureText(label.c_str(), 15);
-    DrawText(label.c_str(),
-             static_cast<int>(rect.x + (rect.width - textW) * 0.5f),
-             static_cast<int>(rect.y + (rect.height - 15) * 0.5f),
-             15,
-             textCol);
+    // Deck / Cards Left box (x=42, y=136, w=184, h=74)
+    Rectangle deckBox = {42, 136, 184, 74};
+    DrawRectangleRounded({deckBox.x + 3, deckBox.y + 4, deckBox.width, deckBox.height}, 0.08f, 6, Color{8, 14, 10, 140});
+    DrawRectangleRounded(deckBox, 0.08f, 6, COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(deckBox, 0.08f, 6, 2.0f, COL_BRASS_DARK);
+
+    // Mini physical deck stack icon inside deck box
+    float dx = deckBox.x + 18.0f;
+    float dy = deckBox.y + 16.0f;
+    int layers = state.deck.empty() ? 0 : std::max(1, static_cast<int>(state.deck.size() / 13) + 1);
+    for (int i = 0; i < layers; ++i) {
+        float ox = dx + i * 1.5f;
+        float oy = dy - i * 1.5f;
+        DrawRectangleRounded({ox, oy, 34, 46}, 0.12f, 4, COL_PARCHMENT_MID);
+        DrawRectangleRoundedLinesEx({ox, oy, 34, 46}, 0.12f, 4, 1.0f, COL_PARCHMENT_INK);
+        if (i == layers - 1) {
+            DrawRectangleRounded({ox + 3, oy + 3, 28, 40}, 0.10f, 4, COL_BURGUNDY_DARK);
+            DrawRectangleRoundedLinesEx({ox + 3, oy + 3, 28, 40}, 0.10f, 4, 1.0f, COL_GOLD_MUTED);
+            drawSuitIcon(Suit::Spades, ox + 17, oy + 23, 9.0f, COL_GOLD_LIGHT);
+        }
+    }
+
+    float textCx = deckBox.x + 124.0f;
+    drawCenteredText("DECK LEFT", textCx, deckBox.y + 15, 11, COL_GOLD_MUTED);
+    drawCenteredText(std::to_string(state.deck.size()) + " / 52", textCx, deckBox.y + 34, 20, COL_PARCHMENT);
+}
+
+void drawLeftInventorySidebar() {
+    // Persistent Items / Power-Ups sidebar (x=42, y=218, w=184, h=398)
+    Rectangle panel = {42, 218, 184, 398};
+    DrawRectangleRounded({panel.x + 3, panel.y + 4, panel.width, panel.height}, 0.05f, 6, Color{8, 14, 10, 145});
+    DrawRectangleRounded(panel, 0.05f, 6, COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(panel, 0.05f, 6, 2.2f, COL_BRASS);
+    drawCornerRivets(panel, 8.0f, 2.6f);
+
+    float cx = panel.x + panel.width * 0.5f;
+    drawCenteredText("ITEMS / POWER-UPS", cx, panel.y + 14, 13, COL_GOLD_LIGHT);
+    DrawLineEx({panel.x + 14, panel.y + 35}, {panel.x + panel.width - 14, panel.y + 35}, 1.2f, COL_BRASS_DARK);
+
+    // 5 engraved empty brass slots ready for Stage 3 inventory system
+    for (int i = 0; i < 5; ++i) {
+        Rectangle slot = {panel.x + 14, panel.y + 46.0f + i * 67.0f, panel.width - 28, 58};
+        DrawRectangleRounded(slot, 0.12f, 4, COL_OAK_DEEP);
+        DrawRectangleRoundedLinesEx(slot, 0.12f, 4, 1.2f, COL_BRASS_DARK);
+        drawCenteredText("Empty Slot", cx, slot.y + 22, 12, Color{138, 114, 80, 140});
+    }
+}
+
+void drawTopPlayerResources(const GameState& state) {
+    // Top-right player resources rack (x=896, y=42, w=262, h=86)
+    Rectangle tray = {896, 42, 262, 86};
+    DrawRectangleRounded({tray.x + 3, tray.y + 4, tray.width, tray.height}, 0.08f, 6, Color{8, 14, 10, 145});
+    DrawRectangleRounded(tray, 0.08f, 6, COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(tray, 0.08f, 6, 2.2f, COL_BRASS);
+    drawCornerRivets(tray, 8.0f, 2.6f);
+
+    float halfW = (tray.width - 26) * 0.5f;
+    Rectangle handsSlot = {tray.x + 9, tray.y + 9, halfW, tray.height - 18};
+    Rectangle discSlot = {tray.x + 17 + halfW, tray.y + 9, halfW, tray.height - 18};
+
+    DrawRectangleRounded(handsSlot, 0.10f, 4, COL_OAK_DEEP);
+    DrawRectangleRoundedLinesEx(handsSlot, 0.10f, 4, 1.2f, COL_BRASS_DARK);
+    DrawRectangleRounded(discSlot, 0.10f, 4, COL_OAK_DEEP);
+    DrawRectangleRoundedLinesEx(discSlot, 0.10f, 4, 1.2f, COL_BRASS_DARK);
+
+    // Hands remaining + brass poker chip stack
+    float hCx = handsSlot.x + halfW * 0.5f;
+    drawCenteredText("HANDS", hCx, handsSlot.y + 7, 12, COL_GOLD_MUTED);
+    drawCenteredText(std::to_string(state.handsRemaining), hCx - 14, handsSlot.y + 27, 26, COL_PARCHMENT);
+    for (int i = 0; i < std::min(state.handsRemaining, 5); ++i) {
+        DrawCircle(static_cast<int>(hCx + 20), static_cast<int>(handsSlot.y + 47 - i * 4), 7.5f, COL_BRASS);
+        DrawCircleLines(static_cast<int>(hCx + 20), static_cast<int>(handsSlot.y + 47 - i * 4), 7.5f, COL_GOLD_LIGHT);
+    }
+
+    // Discards remaining + burgundy wax token stack
+    float dCx = discSlot.x + halfW * 0.5f;
+    drawCenteredText("DISCARDS", dCx, discSlot.y + 7, 12, Color{208, 146, 138, 255});
+    drawCenteredText(std::to_string(state.discardsRemaining), dCx - 14, discSlot.y + 27, 26, COL_PARCHMENT);
+    for (int i = 0; i < std::min(state.discardsRemaining, 5); ++i) {
+        DrawCircle(static_cast<int>(dCx + 20), static_cast<int>(discSlot.y + 47 - i * 4), 7.5f, COL_BURGUNDY);
+        DrawCircleLines(static_cast<int>(dCx + 20), static_cast<int>(discSlot.y + 47 - i * 4), 7.5f, COL_GOLD_MUTED);
+    }
+}
+
+void drawTopHandPreviewSlip(const GameState& state, const HandEvalResult& previewEval) {
+    // Aged parchment hand evaluation slip (x=242, y=42, w=638, h=86)
+    Rectangle slip = {242, 42, 638, 86};
+    DrawRectangleRounded({slip.x + 3, slip.y + 4, slip.width, slip.height}, 0.08f, 6, Color{8, 14, 10, 135});
+    DrawRectangleRounded(slip, 0.08f, 6, COL_PARCHMENT);
+    DrawRectangleRoundedLinesEx(slip, 0.08f, 6, 2.0f, COL_BRASS_DARK);
+    DrawRectangleRoundedLinesEx({slip.x + 4, slip.y + 4, slip.width - 8, slip.height - 8}, 0.06f, 6, 1.0f, COL_PARCHMENT_EDGE);
+    drawCornerRivets(slip, 9.0f, 2.4f);
+
+    int selCount = countSelected(state);
+    if (previewEval.type != PokerHandType::None) {
+        DrawText(("SELECTED " + std::to_string(selCount) + " / 5").c_str(),
+                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 14), 12, COL_INK_FADED);
+        DrawText(previewEval.name.c_str(),
+                 static_cast<int>(slip.x + 22), static_cast<int>(slip.y + 34), 25, COL_PARCHMENT_INK);
+
+        Rectangle chipsSeal = {slip.x + 292, slip.y + 18, 126, 48};
+        DrawRectangleRounded(chipsSeal, 0.16f, 4, COL_OAK_DARK);
+        DrawRectangleRoundedLinesEx(chipsSeal, 0.16f, 4, 1.5f, COL_BRASS);
+        drawCenteredText("CHIPS", chipsSeal.x + 63, chipsSeal.y + 5, 11, COL_GOLD_MUTED);
+        std::string chipStr = std::to_string(previewEval.baseChips) + "+" + std::to_string(previewEval.cardChips) +
+                              "=" + std::to_string(previewEval.totalChips);
+        drawCenteredText(chipStr, chipsSeal.x + 63, chipsSeal.y + 21, 17, COL_PARCHMENT);
+
+        drawCenteredText("x", slip.x + 432, slip.y + 31, 20, COL_PARCHMENT_INK);
+
+        Rectangle multSeal = {slip.x + 446, slip.y + 18, 76, 48};
+        DrawRectangleRounded(multSeal, 0.16f, 4, COL_BURGUNDY);
+        DrawRectangleRoundedLinesEx(multSeal, 0.16f, 4, 1.5f, COL_GOLD_MUTED);
+        drawCenteredText("MULT", multSeal.x + 38, multSeal.y + 5, 11, COL_PARCHMENT_MID);
+        drawCenteredText(std::to_string(previewEval.mult), multSeal.x + 38, multSeal.y + 21, 19, COL_GOLD_LIGHT);
+
+        drawCenteredText("=", slip.x + 536, slip.y + 31, 20, COL_PARCHMENT_INK);
+        drawCenteredText("+" + std::to_string(previewEval.totalScore), slip.x + 586, slip.y + 28, 24, COL_BURGUNDY);
+    } else {
+        drawCenteredText("CARDS IN PLAY  -  CHOOSE UP TO FIVE", slip.x + slip.width * 0.5f, slip.y + 20, 18, COL_PARCHMENT_INK);
+        drawCenteredText("Left-click cards to hold, right-click felt to clear selection", slip.x + slip.width * 0.5f, slip.y + 48, 14, COL_INK_FADED);
+    }
+}
+
+void drawCenterCardsZone(const GameState& state, const UiState& uiState) {
+    // Subtle stitched playing area frame (x=242, y=140, w=716, h=398)
+    Rectangle zone = {PLAY_AREA_X, 140, PLAY_AREA_W, 398};
+    DrawRectangleRoundedLinesEx(zone, 0.04f, 8, 1.4f, Color{142, 112, 58, 95});
+
+    float centerX = PLAY_AREA_X + PLAY_AREA_W * 0.5f;
+    int selCount = countSelected(state);
+    std::string header = "CARDS IN PLAY  (" + std::to_string(selCount) + " / 5 SELECTED)";
+    drawCenteredText(header, centerX, 152, 14, Color{208, 190, 152, 200});
+
+    if (state.bannerTimer > 0.0f && !state.lastActionBanner.empty()) {
+        Rectangle banner = {centerX - 165.0f, 178.0f, 330.0f, 32.0f};
+        DrawRectangleRounded(banner, 0.30f, 6, COL_BURGUNDY_DARK);
+        DrawRectangleRoundedLinesEx(banner, 0.30f, 6, 1.8f, COL_GOLD_LIGHT);
+        drawCenteredText(state.lastActionBanner, centerX, banner.y + 8, 16, COL_GOLD_LIGHT);
+    }
+
+    for (std::size_t i = 0; i < state.hand.size(); ++i) {
+        bool hovered = (static_cast<int>(i) == uiState.hoveredCardIndex);
+        float lift = (i < uiState.cardLift.size()) ? uiState.cardLift[i] : 0.0f;
+        Rectangle r = cardRect(i, state.hand.size(), lift);
+        drawPlayingCard(state.hand[i], r, hovered);
+    }
+
+    bool canClear = (state.phase == RoundPhase::Playing && selCount > 0);
+    drawSaloonPlaqueButton(clearButtonRect(), "CLEAR", COL_OAK_MID, COL_OAK_LIGHT, canClear, 14);
+
+    Color sortRankCol = state.sortByRank ? COL_OAK_LIGHT : COL_OAK_DARK;
+    Color sortSuitCol = !state.sortByRank ? COL_OAK_LIGHT : COL_OAK_DARK;
+    drawSaloonPlaqueButton(sortRankButtonRect(), "SORT: RANK", sortRankCol, COL_OAK_MID, true, 13);
+    drawSaloonPlaqueButton(sortSuitButtonRect(), "SORT: SUIT", sortSuitCol, COL_OAK_MID, true, 13);
+}
+
+void drawBottomScoringLedger(const GameState& state, const HandEvalResult& previewEval) {
+    // Open leather & parchment scoring ledger at bottom center (x=242, y=552, w=716, h=128)
+    Rectangle cover = {242, 552, 716, 128};
+    DrawRectangleRounded({cover.x + 3, cover.y + 5, cover.width, cover.height}, 0.06f, 6, Color{8, 14, 10, 150});
+    DrawRectangleRounded(cover, 0.06f, 6, COL_OAK_DARK);
+    DrawRectangleRoundedLinesEx(cover, 0.06f, 6, 2.4f, COL_BRASS);
+    drawCornerRivets(cover, 8.0f, 2.8f);
+
+    // Three aged parchment ledger panels inside the bottom scoreboard
+    Rectangle scorePage = {cover.x + 12, cover.y + 10, 196, 94};
+    Rectangle targetPage = {cover.x + 216, cover.y + 10, 196, 94};
+    Rectangle bonusPage = {cover.x + 420, cover.y + 10, 284, 94};
+
+    DrawRectangleRounded(scorePage, 0.06f, 4, COL_PARCHMENT);
+    DrawRectangleRounded(targetPage, 0.06f, 4, COL_PARCHMENT);
+    DrawRectangleRounded(bonusPage, 0.06f, 4, COL_PARCHMENT_MID);
+
+    // Current Score
+    float sCx = scorePage.x + scorePage.width * 0.5f;
+    drawCenteredText("CURRENT SCORE", sCx, scorePage.y + 12, 12, COL_INK_FADED);
+    Color scoreCol = (state.score >= state.targetScore) ? Color{28, 92, 44, 255} : COL_PARCHMENT_INK;
+    drawCenteredText(std::to_string(state.score), sCx, scorePage.y + 38, 32, scoreCol);
+
+    // Target Score
+    float tCx = targetPage.x + targetPage.width * 0.5f;
+    drawCenteredText("TARGET SCORE", tCx, targetPage.y + 12, 12, COL_INK_FADED);
+    drawCenteredText(std::to_string(state.targetScore), tCx, targetPage.y + 38, 32, COL_BURGUNDY);
+
+    // Current Multi & Active Scoring Bonuses
+    float bCx = bonusPage.x + bonusPage.width * 0.5f;
+    int shownMult = (previewEval.type != PokerHandType::None) ? previewEval.mult : 1;
+    drawCenteredText("MULTI & ACTIVE BONUSES", bCx, bonusPage.y + 10, 11, COL_INK_FADED);
+    drawCenteredText("CURRENT MULTI: x" + std::to_string(shownMult), bCx, bonusPage.y + 32, 17, COL_BURGUNDY);
+
+    std::string bonusText = (previewEval.type != PokerHandType::None)
+                                ? (previewEval.name + ": +" + std::to_string(previewEval.baseChips) + " Base, +" +
+                                   std::to_string(previewEval.cardChips) + " Cards")
+                                : "No active bonuses yet";
+    drawCenteredText(bonusText, bCx, bonusPage.y + 62, 13, COL_PARCHMENT_INK);
+
+    // Brass progress bar spanning bottom of the ledger
+    float barX = cover.x + 14;
+    float barY = cover.y + cover.height - 14;
+    float barW = cover.width - 28;
+    float progress = (state.targetScore > 0)
+                         ? std::min(1.0f, static_cast<float>(state.score) / static_cast<float>(state.targetScore))
+                         : 0.0f;
+    DrawRectangleRounded({barX, barY, barW, 7}, 0.5f, 4, COL_OAK_DEEP);
+    if (progress > 0.0f) {
+        DrawRectangleRounded({barX, barY, std::max(8.0f, barW * progress), 7}, 0.5f, 4, COL_GOLD_MUTED);
+    }
+}
+
+void drawDoubleDownPanel() {
+    // Bottom-right Double Down! wager plaque (x=974, y=552, w=184, h=128)
+    Rectangle rect = doubleDownButtonRect();
+    DrawRectangleRounded({rect.x + 3, rect.y + 5, rect.width, rect.height}, 0.08f, 6, Color{8, 14, 10, 150});
+    DrawRectangleRounded(rect, 0.08f, 6, COL_BURGUNDY_DARK);
+    DrawRectangleRoundedLinesEx(rect, 0.08f, 6, 2.4f, COL_BRASS_DARK);
+    DrawRectangleRoundedLinesEx({rect.x + 5, rect.y + 5, rect.width - 10, rect.height - 10}, 0.06f, 6, 1.0f, Color{120, 72, 62, 180});
+    drawCornerRivets(rect, 9.0f, 2.8f);
+
+    float cx = rect.x + rect.width * 0.5f;
+    drawCenteredText("DOUBLE DOWN!", cx, rect.y + 24, 18, COL_GOLD_LIGHT);
+    DrawLineEx({rect.x + 22, rect.y + 54}, {rect.x + rect.width - 22, rect.y + 54}, 1.2f, COL_BRASS_DARK);
+    drawCenteredText("No active wager", cx, rect.y + 66, 13, COL_PARCHMENT_MID);
+    drawCenteredText("(Unlocks Stage 4)", cx, rect.y + 88, 12, Color{198, 168, 128, 175});
 }
 
 void drawHandGuideOverlay() {
-    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Color{10, 6, 4, 165});
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Color{10, 6, 4, 170});
 
-    Rectangle modal = {200, 74, 600, 552};
+    Rectangle modal = {300, 84, 600, 552};
     DrawRectangleRounded({modal.x + 5, modal.y + 7, modal.width, modal.height}, 0.04f, 8, Color{0, 0, 0, 175});
     DrawRectangleRounded(modal, 0.04f, 8, COL_OAK_DARK);
     DrawRectangleRoundedLinesEx(modal, 0.04f, 8, 3.0f, COL_BRASS);
@@ -847,51 +853,64 @@ void drawRoundOverlay(const GameState& state) {
 
 }  // namespace
 
-Rectangle cardRect(std::size_t index, std::size_t handSize, bool selected, bool hovered) {
+void updateAnimations(const GameState& state, UiState& uiState, float dt) {
+    const float speed = std::min(1.0f, 14.0f * dt);
+    for (std::size_t i = 0; i < uiState.cardLift.size(); ++i) {
+        float target = 0.0f;
+        if (i < state.hand.size()) {
+            if (state.hand[i].selected) {
+                target = 22.0f;
+            } else if (static_cast<int>(i) == uiState.hoveredCardIndex) {
+                target = 7.0f;
+            }
+        }
+        uiState.cardLift[i] += (target - uiState.cardLift[i]) * speed;
+    }
+}
+
+Rectangle cardRect(std::size_t index, std::size_t handSize, float liftOffset) {
     if (handSize == 0) {
         return Rectangle{0, 0, 0, 0};
     }
     float totalW = static_cast<float>(handSize) * CARD_W + static_cast<float>(handSize - 1) * CARD_GAP;
-    float startX = (SCREEN_WIDTH - totalW) * 0.5f;
+    float startX = PLAY_AREA_X + (PLAY_AREA_W - totalW) * 0.5f;
     float x = startX + static_cast<float>(index) * (CARD_W + CARD_GAP);
 
-    // Gentle fan arc across the table
     float mid = (static_cast<float>(handSize) - 1.0f) * 0.5f;
     float dist = std::abs(static_cast<float>(index) - mid);
     float norm = (mid > 0.0f) ? (dist / mid) : 0.0f;
-    float arcOffset = norm * norm * 8.0f;
+    float arcOffset = norm * norm * 7.0f;
 
-    float y = 286.0f + arcOffset;
-    if (selected) {
-        y -= 22.0f;
-    } else if (hovered) {
-        y -= 6.0f;
-    }
+    float y = 266.0f + arcOffset - liftOffset;
     return Rectangle{x, y, CARD_W, CARD_H};
 }
 
 Rectangle playButtonRect() {
-    return Rectangle{228, 496, 216, 56};
-}
-
-Rectangle clearButtonRect() {
-    return Rectangle{456, 502, 88, 44};
+    return Rectangle{974, 240, 184, 68};
 }
 
 Rectangle discardButtonRect() {
-    return Rectangle{556, 496, 216, 56};
+    return Rectangle{974, 326, 184, 68};
+}
+
+Rectangle clearButtonRect() {
+    return Rectangle{378, 456, 128, 42};
 }
 
 Rectangle sortRankButtonRect() {
-    return Rectangle{356, 574, 136, 38};
+    return Rectangle{524, 456, 144, 42};
 }
 
 Rectangle sortSuitButtonRect() {
-    return Rectangle{508, 574, 136, 38};
+    return Rectangle{686, 456, 144, 42};
 }
 
 Rectangle guideButtonRect() {
-    return Rectangle{846, 162, 96, 54};
+    return Rectangle{42, 624, 184, 56};
+}
+
+Rectangle doubleDownButtonRect() {
+    return Rectangle{974, 552, 184, 128};
 }
 
 Rectangle overlayActionButtonRect() {
@@ -900,39 +919,23 @@ Rectangle overlayActionButtonRect() {
 
 void drawGame(const GameState& state, const HandEvalResult& previewEval, const UiState& uiState) {
     drawSaloonTableEnvironment();
-    drawWoodenSignHeader(state);
-    drawLedgerPlaque(state);
-    drawResourceTokenTray(state);
-    drawPhysicalDeckStack(state);
-    drawParchmentHandRibbon(state, previewEval);
+    drawTopLeftGameInfo(state);
+    drawLeftInventorySidebar();
+    drawSaloonPlaqueButton(guideButtonRect(), "RULES", COL_OAK_MID, COL_OAK_LIGHT, true, 18);
 
-    // Saloon Rulebook / Hand Guide button resting on upper-right felt
-    drawSaloonPlaqueButton(guideButtonRect(), "RULES", COL_OAK_MID, COL_OAK_LIGHT, true, 15);
-
-    // Player's 8-card hand fanned across the green felt
-    for (std::size_t i = 0; i < state.hand.size(); ++i) {
-        bool hovered = (static_cast<int>(i) == uiState.hoveredCardIndex);
-        Rectangle r = cardRect(i, state.hand.size(), state.hand[i].selected, hovered);
-        drawPlayingCard(state.hand[i], r, hovered);
-    }
+    drawTopHandPreviewSlip(state, previewEval);
+    drawTopPlayerResources(state);
+    drawCenterCardsZone(state, uiState);
 
     int selCount = countSelected(state);
     bool canPlay = (state.phase == RoundPhase::Playing && selCount >= 1 && selCount <= 5 && state.handsRemaining > 0);
     bool canDiscard = (state.phase == RoundPhase::Playing && selCount >= 1 && selCount <= 5 && state.discardsRemaining > 0);
-    bool canClear = (state.phase == RoundPhase::Playing && selCount > 0);
 
-    // Physical saloon controls along the lower table
-    drawSaloonPlaqueButton(playButtonRect(), "PLAY HAND", COL_FELT_WARM, Color{42, 86, 58, 255}, canPlay, 19);
-    drawBrassTokenButton(clearButtonRect(), "CLEAR", canClear);
+    drawSaloonPlaqueButton(playButtonRect(), "PLAY HAND", COL_FELT_WARM, Color{42, 88, 58, 255}, canPlay, 19);
     drawSaloonPlaqueButton(discardButtonRect(), "DISCARD", COL_BURGUNDY, COL_BURGUNDY_WARM, canDiscard, 19);
 
-    Color sortRankCol = state.sortByRank ? COL_OAK_LIGHT : COL_OAK_DARK;
-    Color sortSuitCol = !state.sortByRank ? COL_OAK_LIGHT : COL_OAK_DARK;
-    drawSaloonPlaqueButton(sortRankButtonRect(), "SORT: RANK", sortRankCol, COL_OAK_MID, true, 13);
-    drawSaloonPlaqueButton(sortSuitButtonRect(), "SORT: SUIT", sortSuitCol, COL_OAK_MID, true, 13);
-
-    drawCenteredText("Left-click cards to hold (1-5)   |   Right-click table to clear",
-                     SCREEN_WIDTH * 0.5f, 626, 13, Color{198, 178, 138, 175});
+    drawBottomScoringLedger(state, previewEval);
+    drawDoubleDownPanel();
 
     if (uiState.showHandGuide && state.phase == RoundPhase::Playing) {
         drawHandGuideOverlay();

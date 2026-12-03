@@ -41,10 +41,13 @@ void updatePlayingInput(GameState& state, UiState& uiState) {
         return;
     }
 
-    // Card hover detection
+    // Card hover detection using current animated card rectangle
     uiState.hoveredCardIndex = -1;
     for (int i = static_cast<int>(state.hand.size()) - 1; i >= 0; --i) {
-        Rectangle r = ui::cardRect(static_cast<std::size_t>(i), state.hand.size(), state.hand[i].selected, false);
+        float lift = (i < static_cast<int>(uiState.cardLift.size()))
+                         ? uiState.cardLift[static_cast<std::size_t>(i)]
+                         : 0.0f;
+        Rectangle r = ui::cardRect(static_cast<std::size_t>(i), state.hand.size(), lift);
         if (CheckCollisionPointRec(mouse, r)) {
             uiState.hoveredCardIndex = i;
             break;
@@ -117,6 +120,8 @@ int main() {
                 }
             }
         }
+
+        ui::updateAnimations(state, uiState, dt);
 
         std::vector<Card> selected = collectSelectedCards(state);
         HandEvalResult previewEval = evaluatePokerHand(selected);
