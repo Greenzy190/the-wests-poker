@@ -184,7 +184,7 @@ void drawPixelSprite(Rectangle artBox, const char* const* rows, int rowCount, Pa
     }
 }
 
-Color westernSpritePalette(char ch) {
+Color kingSpritePalette(char ch) {
     switch (ch) {
         case 'H': return Color{92, 38, 25, 255};     // Cowboy hat brown
         case 'h': return Color{122, 54, 36, 255};    // Cowboy hat highlight
@@ -193,22 +193,11 @@ Color westernSpritePalette(char ch) {
         case 'R': return Color{158, 24, 24, 255};    // Crimson bandana
         case 'r': return Color{190, 42, 36, 255};    // Crimson highlight
         case 'K': return Color{108, 16, 18, 255};    // Deep crimson shadow
-        case 'P': return Color{106, 26, 40, 255};    // Saloon plum/burgundy
-        case 'p': return Color{140, 42, 58, 255};    // Plum highlight
-        case 'W': return Color{244, 232, 206, 255};  // Ivory plume / lace
-        case 'w': return Color{206, 188, 152, 255};  // Shaded plume / lace
-        case 'V': return Color{44, 22, 28, 255};     // Dark velvet ribbon
-        case 'G': return Color{220, 180, 86, 255};   // Muted gold / brass
-        case 'g': return Color{156, 118, 46, 255};   // Aged bronze shadow
-        case 'T': return Color{78, 66, 54, 255};     // Deputy hat felt
-        case 't': return Color{108, 92, 76, 255};    // Deputy hat highlight
-        case 'N': return Color{44, 60, 82, 255};     // Deputy navy neckerchief
-        case 'n': return Color{66, 88, 116, 255};    // Neckerchief fold highlight
         default:  return Color{0, 0, 0, 0};
     }
 }
 
-// Floating pixel-art costume icons (no head, face, or body)
+// Floating pixel-art cowboy hat & bandana (no head, face, or body)
 void drawCowboyKingArt(Rectangle artBox, Color /*suitColor*/) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
 
@@ -246,87 +235,93 @@ void drawCowboyKingArt(Rectangle artBox, Color /*suitColor*/) {
         "...........KK.............",
         ".........................."
     };
-    drawPixelSprite(artBox, kKingRows, 32, westernSpritePalette);
+    drawPixelSprite(artBox, kKingRows, 32, kingSpritePalette);
 }
 
-void drawSaloonQueenArt(Rectangle artBox, Color /*suitColor*/) {
+void drawSaloonQueenArt(Rectangle artBox, Color suitColor) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
 
-    static constexpr const char* kQueenRows[32] = {
-        "............WWWWW.........",
-        "..........WWWWwwwWW.......",
-        ".........WWWw..wwwWW......",
-        "........WWw.PPPPp..WW.....",
-        ".......WWw.PPPPPPp........",
-        ".......Ww.PPPPPPPPp.......",
-        ".........PPPPGGGGPP.......",
-        ".....PPPPPPPPGGGGPPPP.....",
-        "...PPPPppppPPPPPPPPpppp...",
-        ".PPPPPPDDDDDDDDDDDDPPPPPP.",
-        "DDDD...................DDD",
-        "..........................",
-        "..........................",
-        "..........................",
-        "..........................",
-        "..........................",
-        "....VVVVVVVVVVVVVVVVVV....",
-        "....VVVVVVGGGGGGVVVVVV....",
-        ".....WWWWwGGGGGGwWWWW.....",
-        "......WWWw.GrrG.wWWW......",
-        ".......WW..GRRG..WW.......",
-        "........W..GRRG..W........",
-        "...........GGGG...........",
-        "............WW............",
-        "............WW............",
-        "..........................",
-        "..........................",
-        "..........................",
-        "..........................",
-        "..........................",
-        "..........................",
-        ".........................."
-    };
-    drawPixelSprite(artBox, kQueenRows, 32, westernSpritePalette);
+    float cx = artBox.x + artBox.width * 0.5f;
+    float cy = artBox.y + artBox.height * 0.5f;
+    float bottom = artBox.y + artBox.height - 4.0f;
+
+    Color sil = COL_INK_BLACK;
+    Color accent = (suitColor.r > 90) ? COL_BURGUNDY : COL_BRASS_DARK;
+
+    // Corset & shawl shoulder silhouette
+    drawTriCCW({cx - 22, bottom}, {cx + 22, bottom}, {cx, cy + 9}, sil);
+    DrawRectangle(static_cast<int>(cx - 14), static_cast<int>(cy + 22), 28, static_cast<int>(bottom - (cy + 22)), sil);
+
+    // Victorian shawl neckline & bodice lace outlines
+    DrawLineEx({cx - 15, cy + 20}, {cx, cy + 29}, 1.5f, COL_PARCHMENT_MID);
+    DrawLineEx({cx + 15, cy + 20}, {cx, cy + 29}, 1.5f, COL_PARCHMENT_MID);
+    DrawLineEx({cx, cy + 24}, {cx, bottom - 2}, 1.2f, COL_GOLD_MUTED);
+
+    // Cameo brooch outline
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy + 22), 4.0f, COL_GOLD_LIGHT);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 22), 2.0f, accent);
+
+    // Swept-up hair & blank head/neck silhouette (no facial details)
+    DrawRectangle(static_cast<int>(cx - 4), static_cast<int>(cy + 6), 8, 9, sil);
+    DrawCircle(static_cast<int>(cx - 8), static_cast<int>(cy + 1), 6.0f, sil);
+    DrawCircle(static_cast<int>(cx + 8), static_cast<int>(cy + 1), 6.0f, sil);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, sil);
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.5f, COL_PARCHMENT_INK);
+
+    // Victorian plumed saloon hat silhouette + layered feather outline
+    DrawRectangleRounded(Rectangle{cx - 12, cy - 23, 24, 12}, 0.45f, 6, accent);
+    DrawRectangleRoundedLinesEx(Rectangle{cx - 12, cy - 23, 24, 12}, 0.45f, 6, 1.2f, COL_INK_BLACK);
+    DrawRectangleRounded(Rectangle{cx - 23, cy - 13, 46, 5.0f}, 0.8f, 6, sil);
+    DrawLineEx({cx - 20, cy - 10.5f}, {cx + 20, cy - 10.5f}, 1.0f, COL_GOLD_MUTED);
+
+    // Sweeping ostrich plume silhouette & outline
+    DrawCircle(static_cast<int>(cx + 9), static_cast<int>(cy - 24), 5.5f, COL_PARCHMENT);
+    DrawCircleLines(static_cast<int>(cx + 9), static_cast<int>(cy - 24), 5.5f, sil);
+    DrawCircle(static_cast<int>(cx + 16), static_cast<int>(cy - 20), 4.5f, COL_PARCHMENT);
+    DrawCircleLines(static_cast<int>(cx + 16), static_cast<int>(cy - 20), 4.5f, sil);
+    DrawLineEx({cx - 4, cy - 16}, {cx + 18, cy - 24}, 1.4f, COL_INK_BLACK);
 }
 
-void drawDeputyJackArt(Rectangle artBox, Color /*suitColor*/) {
+void drawDeputyJackArt(Rectangle artBox, Color suitColor) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
 
-    static constexpr const char* kJackRows[32] = {
-        "..........................",
-        ".........TTTT..TTTT.......",
-        "........TTTTDDDDTTTT......",
-        "........TTTDDDDDDTTT......",
-        ".TT....TTTTtDDDDtTTTT.....",
-        ".TTT...TTTTttttttTTTT.....",
-        ".TTTT..TTTTGGGGGGTTTT.....",
-        "..TTTTtTTTGGGGGGGGTTTtTTT.",
-        "...TTTTTTTTGGGGGGTTTTTTTT.",
-        "....TTTTTTTTTTTTTTTTTTT...",
-        "......DDDDTTTTTTDDDD......",
-        "........DDDDDDDDDD........",
-        "..........................",
-        "..........................",
-        "..........................",
-        "......NNNNNNNNNNNN........",
-        "......NNNNnnNNNNNN.NN..NN.",
-        "......NNNnnnnNNNNNNNNNNNN.",
-        "......NNNNnGGnNNNNNNN.....",
-        "......NNNNgGGgNNNN.NNNNNN.",
-        ".......NNGGGGGGGNN....NNN.",
-        ".......NNNgGGgNNNN........",
-        "........NNGG.GGNN.........",
-        "........NNg...gNN.........",
-        ".........NNNNNNN..........",
-        "..........NNNNN...........",
-        "...........NNN............",
-        "............N.............",
-        "..........................",
-        "..........................",
-        "..........................",
-        ".........................."
-    };
-    drawPixelSprite(artBox, kJackRows, 32, westernSpritePalette);
+    float cx = artBox.x + artBox.width * 0.5f;
+    float cy = artBox.y + artBox.height * 0.5f;
+    float bottom = artBox.y + artBox.height - 4.0f;
+
+    Color sil = COL_INK_BLACK;
+    Color accent = (suitColor.r > 90) ? COL_BURGUNDY : COL_BRASS_DARK;
+
+    // Vest & shirt shoulder silhouette
+    drawTriCCW({cx - 22, bottom}, {cx + 22, bottom}, {cx, cy + 8}, sil);
+    DrawRectangle(static_cast<int>(cx - 16), static_cast<int>(cy + 19), 32, static_cast<int>(bottom - (cy + 19)), sil);
+
+    // Vest V-neck & button line outlines
+    DrawLineEx({cx - 9, cy + 13}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
+    DrawLineEx({cx + 9, cy + 13}, {cx, cy + 28}, 1.4f, COL_PARCHMENT_MID);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 31), 1.5f, COL_GOLD_MUTED);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy + 36), 1.5f, COL_GOLD_MUTED);
+
+    // Deputy neckerchief outline
+    drawTriCCW({cx - 8, cy + 11}, {cx + 8, cy + 11}, {cx, cy + 20}, accent);
+    DrawLineEx({cx - 8, cy + 11}, {cx, cy + 20}, 1.0f, COL_PARCHMENT);
+    DrawLineEx({cx + 8, cy + 11}, {cx, cy + 20}, 1.0f, COL_PARCHMENT);
+
+    // Blank head & neck silhouette (zero facial details)
+    DrawRectangle(static_cast<int>(cx - 4.5f), static_cast<int>(cy + 5), 9, 8, sil);
+    DrawCircle(static_cast<int>(cx), static_cast<int>(cy - 2), 10.0f, sil);
+    DrawCircleLines(static_cast<int>(cx), static_cast<int>(cy - 2), 10.5f, COL_PARCHMENT_INK);
+
+    // Tilted Deputy campaign hat with upturned side brim outline
+    DrawRectangleRounded(Rectangle{cx - 12, cy - 25, 24, 14}, 0.3f, 5, sil);
+    DrawRectangle(static_cast<int>(cx - 12), static_cast<int>(cy - 14), 24, 3, COL_GOLD_MUTED);
+    DrawRectangleRounded(Rectangle{cx - 21, cy - 12, 42, 4.5f}, 0.7f, 6, sil);
+    // Upturned left brim accent line
+    DrawLineEx({cx - 21, cy - 11}, {cx - 14, cy - 16}, 2.5f, sil);
+    DrawLineEx({cx - 20, cy - 11}, {cx - 14, cy - 15}, 1.0f, COL_PARCHMENT_EDGE);
+
+    // 6-point Deputy Sheriff Star outline on left chest
+    DrawPolyLinesEx(Vector2{cx - 10, cy + 25}, 6, 5.2f, 0.0f, 1.5f, COL_GOLD_LIGHT);
 }
 
 void drawPipGrid(Rank rank, Suit suit, Rectangle artBox, Color suitColor) {
