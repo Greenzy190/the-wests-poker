@@ -148,150 +148,185 @@ void drawEngravedPortraitFrame(Rectangle artBox, Color inkColor) {
     }
 }
 
-Color spritePaletteColor(char code, bool isRedCard) {
-    switch (code) {
-        case 'h': return Color{54, 22, 14, 255};
-        case 'H': return Color{96, 42, 24, 255};
-        case 'L': return Color{128, 62, 38, 255};
-        case 'B': return Color{24, 18, 16, 255};
-        case 'r': return isRedCard ? Color{106, 16, 18, 255} : Color{86, 18, 22, 255};
-        case 'R': return isRedCard ? Color{158, 22, 24, 255} : Color{134, 24, 28, 255};
-        case 'P': return isRedCard ? Color{192, 36, 32, 255} : Color{168, 36, 38, 255};
-        case 'g': return Color{138, 98, 36, 255};
-        case 'G': return Color{212, 170, 78, 255};
-        case 'Y': return Color{242, 214, 132, 255};
-        case 'w': return Color{192, 174, 140, 255};
-        case 'W': return Color{244, 234, 210, 255};
-        case 'd': return Color{32, 30, 32, 255};
-        case 'D': return Color{58, 54, 58, 255};
-        case 'l': return Color{88, 82, 86, 255};
-        case 's': return Color{40, 64, 84, 255};
-        case 'S': return Color{68, 102, 128, 255};
-        default:  return BLANK;
+// Draws a crisp pixel-art sprite centered inside artBox at integer pixel scale.
+template <typename PaletteFn>
+void drawPixelSprite(Rectangle artBox, const char* const* rows, int rowCount, PaletteFn&& paletteFn) {
+    int colCount = 0;
+    for (int r = 0; r < rowCount; ++r) {
+        int len = 0;
+        while (rows[r][len] != '\0') {
+            ++len;
+        }
+        if (len > colCount) {
+            colCount = len;
+        }
     }
-}
+    if (colCount == 0 || rowCount == 0) {
+        return;
+    }
 
-void drawPixelSprite(Rectangle artBox, const char* const* rows, int numRows, int numCols, bool isRedCard) {
-    const int px = 2;
-    const int spriteW = numCols * px;
-    const int spriteH = numRows * px;
+    const int scale = std::max(1, static_cast<int>(std::min(
+        (artBox.width - 4.0f) / static_cast<float>(colCount),
+        (artBox.height - 6.0f) / static_cast<float>(rowCount))));
+    const int spriteW = colCount * scale;
+    const int spriteH = rowCount * scale;
     const int startX = static_cast<int>(artBox.x + (artBox.width - spriteW) * 0.5f);
     const int startY = static_cast<int>(artBox.y + (artBox.height - spriteH) * 0.5f);
 
-    for (int r = 0; r < numRows; ++r) {
-        const char* row = rows[r];
-        for (int c = 0; c < numCols && row[c] != '\0'; ++c) {
-            if (row[c] == '.') {
+    for (int r = 0; r < rowCount; ++r) {
+        for (int c = 0; rows[r][c] != '\0'; ++c) {
+            Color col = paletteFn(rows[r][c]);
+            if (col.a == 0) {
                 continue;
             }
-            Color col = spritePaletteColor(row[c], isRedCard);
-            if (col.a > 0) {
-                DrawRectangle(startX + c * px, startY + r * px, px, px, col);
-            }
+            DrawRectangle(startX + c * scale, startY + r * scale, scale, scale, col);
         }
     }
 }
 
-// Pixel-art icons with empty negative space for the face (no facial details)
-void drawCowboyKingArt(Rectangle artBox, Color suitColor) {
-    drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
-    static const char* const kKingSprite[] = {
-        "........hhhh.hhhh........",
-        ".......hHHHHhHHHHh.......",
-        ".......hHLLHHHLLHh.......",
-        ".hh....hHHHHHHHHHh....hh.",
-        ".hHh...hHHHLHLHHHh...hHh.",
-        ".hHHh..hHHHHHHHHHh..hHHh.",
-        ".hHHHh.hHBBBBGBBBh.hHHHh.",
-        "..hHHHHHHBBBBBBBHHHHHHh..",
-        "...hhHHHHHHHHHHHHHHHhh...",
-        ".....hhhhhhhhhhhhhhh.....",
-        ".........................",
-        ".........................",
-        ".........................",
-        ".........................",
-        "......RRRRRRRRRRRR..rRR..",
-        ".....rRPPPPPPPPPPRrrPPR..",
-        ".....rRPPPPPPPPPPRRRRr...",
-        ".....rRPPPPRRPPPPR..rr...",
-        "......rRRRPRRPRRRr.......",
-        "......rRRRRRRRRRRr.......",
-        ".......rRRRRRRRRr........",
-        ".......rrRRRRRRrr........",
-        "........rRRRRRRr.........",
-        ".........rRRRRr..........",
-        ".........rrRRrr..........",
-        "..........rRRr...........",
-        "...........rr............",
-    };
-    const int numRows = static_cast<int>(sizeof(kKingSprite) / sizeof(kKingSprite[0]));
-    drawPixelSprite(artBox, kKingSprite, numRows, 25, suitColor.r > 90);
+Color westernSpritePalette(char ch) {
+    switch (ch) {
+        case 'H': return Color{92, 38, 25, 255};     // Cowboy hat brown
+        case 'h': return Color{122, 54, 36, 255};    // Cowboy hat highlight
+        case 'D': return Color{52, 20, 14, 255};     // Deep shadow / crease
+        case 'B': return Color{24, 16, 14, 255};     // Dark leather hatband
+        case 'R': return Color{158, 24, 24, 255};    // Crimson bandana
+        case 'r': return Color{190, 42, 36, 255};    // Crimson highlight
+        case 'K': return Color{108, 16, 18, 255};    // Deep crimson shadow
+        case 'P': return Color{106, 26, 40, 255};    // Saloon plum/burgundy
+        case 'p': return Color{140, 42, 58, 255};    // Plum highlight
+        case 'W': return Color{244, 232, 206, 255};  // Ivory plume / lace
+        case 'w': return Color{206, 188, 152, 255};  // Shaded plume / lace
+        case 'V': return Color{44, 22, 28, 255};     // Dark velvet ribbon
+        case 'G': return Color{220, 180, 86, 255};   // Muted gold / brass
+        case 'g': return Color{156, 118, 46, 255};   // Aged bronze shadow
+        case 'T': return Color{78, 66, 54, 255};     // Deputy hat felt
+        case 't': return Color{108, 92, 76, 255};    // Deputy hat highlight
+        case 'N': return Color{44, 60, 82, 255};     // Deputy navy neckerchief
+        case 'n': return Color{66, 88, 116, 255};    // Neckerchief fold highlight
+        default:  return Color{0, 0, 0, 0};
+    }
 }
 
-void drawSaloonQueenArt(Rectangle artBox, Color suitColor) {
+// Floating pixel-art costume icons (no head, face, or body)
+void drawCowboyKingArt(Rectangle artBox, Color /*suitColor*/) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
-    static const char* const kQueenSprite[] = {
-        ".........wwww............",
-        ".......wwWWWWww..........",
-        "......wWWWGGWWWw.........",
-        ".....wWWwrrrrrWWww.......",
-        ".....wWwRRRRRRRrWWw......",
-        "......rrRPPPPPPRrrw......",
-        "...rrrrRRRRRRRRRRRrrr....",
-        ".rrRRRRRBBBBGBBBBRRRRrr..",
-        "rrRRRRRRRRRRRRRRRRRRRRrr.",
-        ".rrrrrrrrrrrrrrrrrrrrrr..",
-        ".........................",
-        ".........................",
-        ".........................",
-        ".........................",
-        "......BBBBBBBBBBBB.......",
-        "......BBBBgYYgBBBB.......",
-        ".....wWWWWgRRgWWWWw......",
-        "....wWrPPPGRRGPPPrWw.....",
-        "....wWrRRRRRRRRRRrWw.....",
-        ".....wrrRRRRRRRRrrw......",
-        "......rrRRRRRRRRrr.......",
-        ".......rrRRRRRRrr........",
-        "........rRGGGGrr.........",
-        ".........rRGGr...........",
-        "..........rrr............",
+
+    static constexpr const char* kKingRows[32] = {
+        "..........................",
+        "........HHHH..HHHH........",
+        ".......HHHHDDDDHHHH.......",
+        ".......HHHDDDDDDHHH.......",
+        "HH....HHHHhDDDDhHHHH....HH",
+        "HHH...HHHHhDDDDhHHHH...HHH",
+        "HHHH..HHHHhhhhhhHHHH..HHHH",
+        "HHHHh.HHHHBBBBBBHHHH.hHHHH",
+        ".HHHHhHHHBBBBBBBBHHHhHHHH.",
+        "..HHHHHHHHBBBBBBHHHHHHHH..",
+        "...HHHHHHHHHHHHHHHHHHHH...",
+        "....HHHHHHHHHHHHHHHHHH....",
+        "......DDDDHHHHHHDDDD......",
+        "........DDDDDDDDDD........",
+        "..........................",
+        "..........................",
+        "..........................",
+        "......KKKKKKKKKKKK........",
+        "......RRRRRRRRRRRR.KK..RR.",
+        "......RRrrrrRRRRRRKKKRRRR.",
+        "......RRrrrrRRRRRRRRRRRR..",
+        "......RRRRRRRRRRRRKKKRRRR.",
+        "......RRRRRRRRRRRR...KKRR.",
+        ".......RRRRrRRRRR.........",
+        ".......RRRRrRRRRR.........",
+        "........RRRRRRRR..........",
+        "........KKRRRRKK..........",
+        ".........KKRRKK...........",
+        "..........KKKK............",
+        "..........KKKK............",
+        "...........KK.............",
+        ".........................."
     };
-    const int numRows = static_cast<int>(sizeof(kQueenSprite) / sizeof(kQueenSprite[0]));
-    drawPixelSprite(artBox, kQueenSprite, numRows, 25, suitColor.r > 90);
+    drawPixelSprite(artBox, kKingRows, 32, westernSpritePalette);
 }
 
-void drawDeputyJackArt(Rectangle artBox, Color suitColor) {
+void drawSaloonQueenArt(Rectangle artBox, Color /*suitColor*/) {
     drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
-    static const char* const kJackSprite[] = {
-        "........dddd.dddd........",
-        ".......dDDDDdDDDDd.......",
-        ".......dDLLDDDLLDd.......",
-        ".dd....dDDDDDDDDDd.......",
-        "dDDd...dDGGGGGGGGd.......",
-        "dDDDd..dDDDDDDDDDd.......",
-        ".dDDDd.dDDDDDDDDDddd.....",
-        "..dDDDDDDDDDDDDDDDDDd....",
-        "...dddddddddddddddddd....",
-        ".........................",
-        ".........................",
-        ".........................",
-        ".........................",
-        "......ssssssssssss..ds...",
-        ".....sSSSSSSSSSSSSssSS...",
-        ".....sSSSYGSSSSSSSSsd....",
-        ".....sSSGYGGSSSSSSs..ds..",
-        ".....sSSSYGSSSSSSs.......",
-        "......sSSgGgSSSSs........",
-        "......hsSSSSSSssh........",
-        "......hHsSSSSShHh........",
-        ".......hHsSSShHh.........",
-        "........hHsShHh..........",
-        ".........hHshh...........",
-        "..........hh.............",
+
+    static constexpr const char* kQueenRows[32] = {
+        "............WWWWW.........",
+        "..........WWWWwwwWW.......",
+        ".........WWWw..wwwWW......",
+        "........WWw.PPPPp..WW.....",
+        ".......WWw.PPPPPPp........",
+        ".......Ww.PPPPPPPPp.......",
+        ".........PPPPGGGGPP.......",
+        ".....PPPPPPPPGGGGPPPP.....",
+        "...PPPPppppPPPPPPPPpppp...",
+        ".PPPPPPDDDDDDDDDDDDPPPPPP.",
+        "DDDD...................DDD",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        "....VVVVVVVVVVVVVVVVVV....",
+        "....VVVVVVGGGGGGVVVVVV....",
+        ".....WWWWwGGGGGGwWWWW.....",
+        "......WWWw.GrrG.wWWW......",
+        ".......WW..GRRG..WW.......",
+        "........W..GRRG..W........",
+        "...........GGGG...........",
+        "............WW............",
+        "............WW............",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        "..........................",
+        ".........................."
     };
-    const int numRows = static_cast<int>(sizeof(kJackSprite) / sizeof(kJackSprite[0]));
-    drawPixelSprite(artBox, kJackSprite, numRows, 25, suitColor.r > 90);
+    drawPixelSprite(artBox, kQueenRows, 32, westernSpritePalette);
+}
+
+void drawDeputyJackArt(Rectangle artBox, Color /*suitColor*/) {
+    drawEngravedPortraitFrame(artBox, COL_PARCHMENT_INK);
+
+    static constexpr const char* kJackRows[32] = {
+        "..........................",
+        ".........TTTT..TTTT.......",
+        "........TTTTDDDDTTTT......",
+        "........TTTDDDDDDTTT......",
+        ".TT....TTTTtDDDDtTTTT.....",
+        ".TTT...TTTTttttttTTTT.....",
+        ".TTTT..TTTTGGGGGGTTTT.....",
+        "..TTTTtTTTGGGGGGGGTTTtTTT.",
+        "...TTTTTTTTGGGGGGTTTTTTTT.",
+        "....TTTTTTTTTTTTTTTTTTT...",
+        "......DDDDTTTTTTDDDD......",
+        "........DDDDDDDDDD........",
+        "..........................",
+        "..........................",
+        "..........................",
+        "......NNNNNNNNNNNN........",
+        "......NNNNnnNNNNNN.NN..NN.",
+        "......NNNnnnnNNNNNNNNNNNN.",
+        "......NNNNnGGnNNNNNNN.....",
+        "......NNNNgGGgNNNN.NNNNNN.",
+        ".......NNGGGGGGGNN....NNN.",
+        ".......NNNgGGgNNNN........",
+        "........NNGG.GGNN.........",
+        "........NNg...gNN.........",
+        ".........NNNNNNN..........",
+        "..........NNNNN...........",
+        "...........NNN............",
+        "............N.............",
+        "..........................",
+        "..........................",
+        "..........................",
+        ".........................."
+    };
+    drawPixelSprite(artBox, kJackRows, 32, westernSpritePalette);
 }
 
 void drawPipGrid(Rank rank, Suit suit, Rectangle artBox, Color suitColor) {
